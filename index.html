@@ -64,10 +64,10 @@
   <!-- KONFIGURASI TOKO & BACKEND API                                        -->
   <!-- ===================================================================== -->
   <script>
-    const API_URL = 'https://script.google.com/macros/s/AKfycbzIsFEX2waK1mhPmNcJCOYFKVonFh8sx6YdYWz0c6cC7Z9_E_7bgLQa09tXA3BAg2e1ZA/exec';
-    const STORE_NAME = 'TOKO BAROKAH BRAMBANG';
-    const STORE_ADDRESS = 'Jl. Raya Desa Taman Sareh Brambang Sampang';
-    const STORE_PHONE = '0877-1740-9369';
+    const API_URL = 'GANTI_DENGAN_URL_APPS_SCRIPT_ANDA';
+    const STORE_NAME = 'TOKO BAROKAH';
+    const STORE_ADDRESS = 'Jl. Raya Desa No. 01, Sampang';
+    const STORE_PHONE = '0812-3456-7890';
   </script>
 
   <!-- Toast Notification -->
@@ -134,6 +134,7 @@
           </div>
           <nav class="flex items-center gap-1 overflow-x-auto">
             <button onclick="switchTab('kasir')" data-tab="kasir" class="nav-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap transition">Kasir</button>
+            <button onclick="switchTab('histori')" data-tab="histori" class="nav-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap transition">Histori</button>
             <button onclick="switchTab('produk')" data-tab="produk" class="nav-btn role-admin-owner hidden px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap transition">Produk & Stok</button>
             <button onclick="switchTab('laporan')" data-tab="laporan" class="nav-btn role-admin-owner hidden px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap transition">Laporan & Poin</button>
             <button onclick="switchTab('users')" data-tab="users" class="nav-btn role-owner hidden px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap transition">Akun Staf</button>
@@ -210,7 +211,6 @@
           </button>
         </div>
 
-        <!-- Di HP: Keranjang tampil di ATAS katalog produk (flex-col-reverse) -->
         <div class="flex flex-col-reverse lg:grid lg:grid-cols-12 gap-4">
 
           <!-- Katalog & Pencarian -->
@@ -320,7 +320,63 @@
       </section>
 
       <!-- ================================================================= -->
-      <!-- TAB 2: PRODUK & STOK (Owner & Admin)                              -->
+      <!-- TAB 2: HISTORI TRANSAKSI (Semua Role, Edit & Hapus Khusus Owner)  -->
+      <!-- ================================================================= -->
+      <section id="tab-histori" class="tab-section hidden space-y-4">
+        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-3 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-xl p-4">
+          <div>
+            <h2 class="text-lg font-bold">Histori Transaksi</h2>
+            <p class="text-xs text-zinc-500 dark:text-zinc-400" id="histori-subtitle">
+              Daftar riwayat transaksi sesuai hak akses Anda.
+            </p>
+          </div>
+          <div class="flex flex-wrap items-end gap-2">
+            <div>
+              <label class="block text-[11px] font-semibold text-zinc-500 mb-1">Dari Tanggal</label>
+              <input type="date" id="hist-start" class="px-3 py-1.5 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 text-sm" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-zinc-500 mb-1">Sampai Tanggal</label>
+              <input type="date" id="hist-end" class="px-3 py-1.5 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 text-sm" />
+            </div>
+            <button type="button" onclick="loadHistoriTransaksi()" class="px-4 py-2 rounded-lg bg-zinc-900 dark:bg-emerald-600 hover:bg-emerald-600 text-white text-sm font-semibold">
+              Tampilkan
+            </button>
+          </div>
+        </div>
+
+        <div class="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <input type="text" id="hist-search" placeholder="Cari nomor nota atau nama kasir..."
+            oninput="renderHistoriTable()"
+            class="w-full sm:max-w-md px-3.5 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+          <div class="text-xs text-zinc-500">
+            Total ditampilkan: <strong id="hist-count" class="text-zinc-900 dark:text-zinc-100">0</strong> transaksi
+          </div>
+        </div>
+
+        <div class="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-xl overflow-x-auto">
+          <table class="w-full text-sm text-left">
+            <thead class="bg-zinc-50 dark:bg-zinc-800/60 text-xs uppercase text-zinc-500 dark:text-zinc-400 border-b border-zinc-200 dark:border-zinc-800">
+              <tr>
+                <th class="px-3 py-2.5">No. Nota</th>
+                <th class="px-3 py-2.5">Tanggal</th>
+                <th class="px-3 py-2.5">Kasir</th>
+                <th class="px-3 py-2.5">Pelanggan</th>
+                <th class="px-3 py-2.5">Metode</th>
+                <th class="px-3 py-2.5 text-right">Total</th>
+                <th class="px-3 py-2.5 text-right role-admin-owner hidden">Est. Laba</th>
+                <th class="px-3 py-2.5 text-center">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="histori-tbody" class="divide-y divide-zinc-100 dark:divide-zinc-800">
+              <tr><td colspan="8" class="p-6 text-center text-zinc-400 text-sm">Memuat histori transaksi...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- TAB 3: PRODUK & STOK (Owner & Admin)                              -->
       <!-- ================================================================= -->
       <section id="tab-produk" class="tab-section hidden space-y-4">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -402,7 +458,7 @@
       </section>
 
       <!-- ================================================================= -->
-      <!-- TAB 3: LAPORAN & PENGATURAN POIN (Owner & Admin)                  -->
+      <!-- TAB 4: LAPORAN & PENGATURAN POIN (Owner & Admin)                  -->
       <!-- ================================================================= -->
       <section id="tab-laporan" class="tab-section hidden space-y-4">
         <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-xl p-4">
@@ -481,7 +537,7 @@
       </section>
 
       <!-- ================================================================= -->
-      <!-- TAB 4: KELOLA AKUN STAF (Owner Only)                              -->
+      <!-- TAB 5: KELOLA AKUN STAF (Owner Only)                              -->
       <!-- ================================================================= -->
       <section id="tab-users" class="tab-section hidden space-y-4">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -511,6 +567,125 @@
       </section>
 
     </main>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL: DETAIL TRANSAKSI (HISTORI)                                     -->
+  <!-- ===================================================================== -->
+  <div id="modal-hist-detail" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4 no-print">
+    <div class="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl w-full max-w-lg p-5 space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex justify-between items-start gap-2">
+        <div>
+          <h3 class="font-bold text-base">Detail Transaksi</h3>
+          <p id="hd-nota" class="text-xs font-mono text-zinc-500"></p>
+        </div>
+        <button type="button" onclick="closeHistDetailModal()" class="text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 text-lg">✕</button>
+      </div>
+      <div class="grid grid-cols-2 gap-2 text-xs bg-zinc-50 dark:bg-zinc-950 p-3 rounded-xl border border-zinc-200 dark:border-zinc-800">
+        <div><span class="text-zinc-500">Tanggal:</span> <div id="hd-tanggal" class="font-semibold"></div></div>
+        <div><span class="text-zinc-500">Kasir:</span> <div id="hd-kasir" class="font-semibold"></div></div>
+        <div><span class="text-zinc-500">Pelanggan:</span> <div id="hd-tipe" class="font-semibold"></div></div>
+        <div><span class="text-zinc-500">Metode:</span> <div id="hd-metode" class="font-semibold"></div></div>
+      </div>
+      <div class="border border-zinc-200 dark:border-zinc-800 rounded-xl overflow-hidden">
+        <table class="w-full text-xs">
+          <thead class="bg-zinc-50 dark:bg-zinc-800/60 text-zinc-500 uppercase">
+            <tr>
+              <th class="px-3 py-2 text-left">Barang</th>
+              <th class="px-2 py-2 text-center">Qty</th>
+              <th class="px-3 py-2 text-right">Harga</th>
+              <th class="px-3 py-2 text-right">Subtotal</th>
+            </tr>
+          </thead>
+          <tbody id="hd-items-tbody" class="divide-y divide-zinc-100 dark:divide-zinc-800"></tbody>
+        </table>
+      </div>
+      <div class="space-y-1 text-sm border-t border-zinc-200 dark:border-zinc-800 pt-3">
+        <div class="flex justify-between font-bold"><span>Total</span><span id="hd-total" class="text-emerald-600 dark:text-emerald-400"></span></div>
+        <div class="flex justify-between text-xs text-zinc-500"><span>Bayar</span><span id="hd-bayar"></span></div>
+        <div class="flex justify-between text-xs text-zinc-500"><span>Kembalian</span><span id="hd-kembalian"></span></div>
+        <div class="flex justify-between text-xs text-emerald-600"><span>Poin Didapat</span><span id="hd-poin"></span></div>
+        <div id="hd-laba-row" class="hidden flex justify-between text-xs font-semibold pt-1 border-t border-dashed border-zinc-200 dark:border-zinc-800">
+          <span>Estimasi Laba Kotor</span><span id="hd-laba"></span>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-1">
+        <button type="button" onclick="reprintFromDetail()" class="px-4 py-2 rounded-lg bg-zinc-900 dark:bg-emerald-600 text-white text-xs font-semibold">
+          🖨️ Cetak Ulang Struk 58mm
+        </button>
+        <button type="button" onclick="closeHistDetailModal()" class="px-4 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 text-xs font-semibold">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL: EDIT TRANSAKSI (KHUSUS OWNER)                                  -->
+  <!-- ===================================================================== -->
+  <div id="modal-edit-trx" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4 no-print">
+    <div class="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl w-full max-w-2xl p-5 space-y-4 max-h-[92vh] overflow-y-auto">
+      <div class="flex justify-between items-start gap-2">
+        <div>
+          <h3 class="font-bold text-base">Edit Transaksi (Owner)</h3>
+          <p id="et-nota-label" class="text-xs font-mono text-zinc-500"></p>
+        </div>
+        <button type="button" onclick="closeEditTrxModal()" class="text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 text-lg">✕</button>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-sm">
+        <div>
+          <label class="block text-xs font-semibold mb-1">Tipe Pelanggan</label>
+          <select id="et-tipe" class="w-full px-3 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950">
+            <option value="UMUM">UMUM</option>
+            <option value="TENGKULAK">TENGKULAK</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1">Metode Bayar</label>
+          <select id="et-metode" class="w-full px-3 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950">
+            <option value="TUNAI">TUNAI</option>
+            <option value="TRANSFER">TRANSFER</option>
+            <option value="QRIS">QRIS</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1">Nominal Bayar (Rp)</label>
+          <input type="text" inputmode="numeric" id="et-bayar" oninput="formatRupiahInput(this); recalcEditTrxTotals();"
+            class="w-full px-3 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 text-right font-bold" />
+        </div>
+      </div>
+
+      <div class="border border-zinc-200 dark:border-zinc-800 rounded-xl overflow-x-auto">
+        <table class="w-full text-xs">
+          <thead class="bg-zinc-50 dark:bg-zinc-800/60 text-zinc-500 uppercase">
+            <tr>
+              <th class="px-3 py-2 text-left">Barang</th>
+              <th class="px-2 py-2 text-center">Qty</th>
+              <th class="px-3 py-2 text-right">Harga Satuan (Rp)</th>
+              <th class="px-3 py-2 text-right">Subtotal</th>
+              <th class="px-2 py-2 text-center">Hapus</th>
+            </tr>
+          </thead>
+          <tbody id="et-items-tbody" class="divide-y divide-zinc-100 dark:divide-zinc-800"></tbody>
+        </table>
+      </div>
+
+      <div id="et-warning" class="hidden p-2.5 rounded-lg bg-red-50 dark:bg-red-950/50 border border-red-300 dark:border-red-800 text-red-700 dark:text-red-300 text-xs font-semibold">
+        ⚠️ Ada barang dengan harga di bawah batas minimum / modal!
+      </div>
+
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-2 border-t border-zinc-200 dark:border-zinc-800 text-sm">
+        <div class="space-y-0.5">
+          <div>Total Baru: <strong id="et-total" class="text-emerald-600 dark:text-emerald-400">Rp 0</strong></div>
+          <div class="text-xs text-zinc-500">Kembalian: <strong id="et-kembalian">Rp 0</strong></div>
+        </div>
+        <div class="flex gap-2">
+          <button type="button" onclick="closeEditTrxModal()" class="px-4 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 text-xs font-semibold">Batal</button>
+          <button type="button" id="btn-save-edit-trx" onclick="saveEditTransaksi()" class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 disabled:bg-zinc-300 text-white text-xs font-bold">
+            Simpan Perubahan
+          </button>
+        </div>
+      </div>
+    </div>
   </div>
 
   <!-- ===================================================================== -->
@@ -557,7 +732,6 @@
           </div>
         </div>
 
-        <!-- Dropdown Kategori + Tambah Baru -->
         <div>
           <label class="block text-xs font-semibold mb-1">Kategori</label>
           <select id="p-kategori" onchange="handleKategoriChange(this)"
@@ -574,7 +748,6 @@
           <input type="text" id="p-nama" required class="w-full px-3 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950" />
         </div>
 
-        <!-- Status Aktif Jual & Hitung Stok -->
         <div class="sm:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-2">
           <label class="flex items-center gap-2 p-2.5 rounded-lg bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 cursor-pointer">
             <input type="checkbox" id="p-pakai-stok" checked onchange="toggleStokMinVisibility()" class="w-4 h-4 accent-emerald-600 rounded" />
@@ -633,7 +806,6 @@
           </div>
         </div>
 
-        <!-- Input Satuan Baru (shared untuk kecil & besar) -->
         <div id="p-satuan-new-wrap" class="hidden sm:col-span-2 flex gap-1.5 items-center bg-emerald-50 dark:bg-emerald-950/30 p-2 rounded-lg border border-emerald-200 dark:border-emerald-800">
           <input type="text" id="p-satuan-new" placeholder="Nama satuan baru (misal: galon, pak, ikat)..."
             class="w-full px-2.5 py-1.5 rounded-lg border border-emerald-500 bg-white dark:bg-zinc-950 text-xs" />
@@ -641,7 +813,6 @@
           <button type="button" onclick="cancelNewSatuan()" class="px-2 py-1.5 rounded-lg text-xs text-zinc-500">Batal</button>
         </div>
 
-        <!-- Satuan Harga Ganda (Dus / Karton) + Kode Barcode Besar -->
         <div class="sm:col-span-2 border-t border-zinc-200 dark:border-zinc-800 pt-2 mt-1">
           <div class="text-xs font-bold text-emerald-700 dark:text-emerald-400">Satuan Besar (Opsional — misal: Dus / Karton / Sak)</div>
         </div>
@@ -780,27 +951,27 @@
 
     let currentUser = null;
     let produkCache = [];
+    let historiCache = [];
+    let activeDetailTx = null;
+    let editingTx = null;
+    let editingTxItems = [];
+
     let cart = [];
     let tipePelanggan = 'UMUM';
-    let produkFilterMode = 'all'; // 'all' | 'low'
+    let produkFilterMode = 'all';
     let lastReceiptData = null;
     let isOnline = navigator.onLine;
     let isSyncingQueue = false;
     let pengaturanPoin = { poin_kelipatan_belanja: 10000, poin_didapat: 1 };
     let activeSatuanTarget = 'kecil';
 
-    // Camera Scanner State (html5-qrcode)
     let html5QrScanner = null;
-    let cameraTargetMode = 'kasir'; // 'kasir' | 'cari_produk' | 'produk' | 'produk_besar'
+    let cameraTargetMode = 'kasir';
     let isHandlingScan = false;
 
-    // Web Bluetooth State
     let btDevice = null;
     let btCharacteristic = null;
 
-    // =====================================================================
-    // HELPER UMUM & FORMAT RUPIAH
-    // =====================================================================
     function formatRp(num) {
       return 'Rp ' + Number(num || 0).toLocaleString('id-ID');
     }
@@ -851,7 +1022,7 @@
         gain.connect(ctx.destination);
         osc.start();
         osc.stop(ctx.currentTime + 0.12);
-      } catch (e) { /* ignore */ }
+      } catch (e) {}
     }
 
     function generateClientTxId() {
@@ -919,7 +1090,7 @@
     }
 
     // =====================================================================
-    // DROPDOWN KATEGORI & SATUAN DINAMIS (+ TAMBAH BARU)
+    // DROPDOWN KATEGORI & SATUAN DINAMIS
     // =====================================================================
     function getAllKategori() {
       let custom = [];
@@ -927,7 +1098,6 @@
       const fromProduk = produkCache.map(p => String(p.kategori || '').trim()).filter(Boolean);
       return Array.from(new Set([...DEFAULT_KATEGORI, ...custom, ...fromProduk])).sort();
     }
-
     function populateKategoriDropdown(selectedVal = '') {
       const sel = document.getElementById('p-kategori');
       const list = getAllKategori();
@@ -937,17 +1107,13 @@
         `<option value="__ADD_NEW__">+ Tambah Kategori Baru</option>`;
       document.getElementById('p-kategori-new-wrap').classList.add('hidden');
     }
-
     function handleKategoriChange(sel) {
       const wrap = document.getElementById('p-kategori-new-wrap');
       if (sel.value === '__ADD_NEW__') {
         wrap.classList.remove('hidden');
         document.getElementById('p-kategori-new').focus();
-      } else {
-        wrap.classList.add('hidden');
-      }
+      } else wrap.classList.add('hidden');
     }
-
     function addNewKategori() {
       const val = document.getElementById('p-kategori-new').value.trim();
       if (!val) return;
@@ -972,32 +1138,24 @@
       });
       return Array.from(new Set([...DEFAULT_SATUAN, ...custom, ...fromProduk]));
     }
-
     function populateSatuanDropdowns(selectedKecil = 'pcs', selectedBesar = '') {
       const list = getAllSatuan();
-      const selKecil = document.getElementById('p-satuan');
-      const selBesar = document.getElementById('p-satuan-besar');
-
-      selKecil.innerHTML = list.map(s => `<option value="${s}" ${s === selectedKecil ? 'selected' : ''}>${s}</option>`).join('') +
+      document.getElementById('p-satuan').innerHTML =
+        list.map(s => `<option value="${s}" ${s === selectedKecil ? 'selected' : ''}>${s}</option>`).join('') +
         `<option value="__ADD_NEW__">+ Tambah Satuan Baru</option>`;
-
-      selBesar.innerHTML = `<option value="">-- Tidak Ada --</option>` +
+      document.getElementById('p-satuan-besar').innerHTML =
+        `<option value="">-- Tidak Ada --</option>` +
         list.map(s => `<option value="${s}" ${s === selectedBesar ? 'selected' : ''}>${s}</option>`).join('') +
         `<option value="__ADD_NEW__">+ Tambah Satuan Baru</option>`;
-
       document.getElementById('p-satuan-new-wrap').classList.add('hidden');
     }
-
     function handleSatuanChange(target, sel) {
       if (sel.value === '__ADD_NEW__') {
         activeSatuanTarget = target;
         document.getElementById('p-satuan-new-wrap').classList.remove('hidden');
         document.getElementById('p-satuan-new').focus();
-      } else {
-        document.getElementById('p-satuan-new-wrap').classList.add('hidden');
-      }
+      } else document.getElementById('p-satuan-new-wrap').classList.add('hidden');
     }
-
     function addNewSatuan() {
       const val = document.getElementById('p-satuan-new').value.trim();
       if (!val) return;
@@ -1013,7 +1171,6 @@
       populateSatuanDropdowns(curKecil, curBesar);
       showToast(`Satuan "${val}" ditambahkan.`, 'success');
     }
-
     function cancelNewSatuan() {
       document.getElementById('p-satuan-new-wrap').classList.add('hidden');
       if (activeSatuanTarget === 'kecil') document.getElementById('p-satuan').value = 'pcs';
@@ -1021,7 +1178,7 @@
     }
 
     // =====================================================================
-    // SCANNER BARCODE KAMERA 4 MODE (kasir | cari_produk | produk | produk_besar)
+    // SCANNER BARCODE KAMERA 4 MODE
     // =====================================================================
     async function openBarcodeScanner(mode = 'kasir') {
       const allowed = ['kasir', 'cari_produk', 'produk', 'produk_besar'];
@@ -1063,11 +1220,7 @@
 
         await html5QrScanner.start(
           { facingMode: 'environment' },
-          {
-            fps: 25,
-            qrbox: { width: 300, height: 130 },
-            aspectRatio: 1.777
-          },
+          { fps: 25, qrbox: { width: 300, height: 130 }, aspectRatio: 1.777 },
           onCameraScanSuccess,
           () => {}
         );
@@ -1084,35 +1237,27 @@
       playBeep();
 
       if (cameraTargetMode === 'produk') {
-        const inputKode = document.getElementById('input-kode-barcode');
-        if (inputKode) inputKode.value = code;
+        document.getElementById('input-kode-barcode').value = code;
         validateProdukDuplikasiBarcode();
         showToast('Kode barcode kecil terisi: ' + code, 'success');
         await closeCameraScanner();
         return;
       }
-
       if (cameraTargetMode === 'produk_besar') {
-        const inputKodeBesar = document.getElementById('input-kode-barcode-besar');
-        if (inputKodeBesar) inputKodeBesar.value = code;
+        document.getElementById('input-kode-barcode-besar').value = code;
         validateProdukDuplikasiBarcode();
         showToast('Kode barcode besar terisi: ' + code, 'success');
         await closeCameraScanner();
         return;
       }
-
       if (cameraTargetMode === 'cari_produk') {
-        const searchProdukEl = document.getElementById('produk-manage-search');
-        if (searchProdukEl) {
-          searchProdukEl.value = code;
-          renderManageProdukTable();
-        }
+        const el = document.getElementById('produk-manage-search');
+        el.value = code;
+        renderManageProdukTable();
         showToast('Mencari barcode: ' + code, 'info');
         await closeCameraScanner();
         return;
       }
-
-      // Mode 'kasir': cocokkan kode_barcode (pcs) ATAU kode_barcode_besar (dus)
       handleKasirBarcodeMatch(code);
       await closeCameraScanner();
     }
@@ -1123,9 +1268,8 @@
 
       const byKecil = produkCache.find(p => String(p.kode_barcode || '').trim().toLowerCase() === q);
       if (byKecil) {
-        if (!isProdukAktifJual(byKecil)) {
-          showToast(`Barang "${byKecil.nama_produk}" sedang Tidak Dijual (Nonaktif).`, 'error');
-        } else {
+        if (!isProdukAktifJual(byKecil)) showToast(`Barang "${byKecil.nama_produk}" sedang Tidak Dijual (Nonaktif).`, 'error');
+        else {
           addToCart(byKecil.kode_barcode, 'kecil');
           showToast(`Ditambahkan (${byKecil.satuan || 'pcs'}): ${byKecil.nama_produk}`, 'success');
         }
@@ -1134,9 +1278,8 @@
 
       const byBesar = produkCache.find(p => String(p.kode_barcode_besar || '').trim().toLowerCase() === q && q !== '');
       if (byBesar) {
-        if (!isProdukAktifJual(byBesar)) {
-          showToast(`Barang "${byBesar.nama_produk}" sedang Tidak Dijual (Nonaktif).`, 'error');
-        } else {
+        if (!isProdukAktifJual(byBesar)) showToast(`Barang "${byBesar.nama_produk}" sedang Tidak Dijual (Nonaktif).`, 'error');
+        else {
           addToCart(byBesar.kode_barcode, 'besar');
           showToast(`Ditambahkan (${byBesar.satuan_besar || 'dus'}): ${byBesar.nama_produk}`, 'success');
         }
@@ -1152,11 +1295,10 @@
         try {
           if (html5QrScanner.isScanning) await html5QrScanner.stop();
           html5QrScanner.clear();
-        } catch (e) { /* ignore */ }
+        } catch (e) {}
         html5QrScanner = null;
       }
     }
-
     async function closeCameraScanner() {
       await stopCameraStream();
       document.getElementById('modal-camera').classList.add('hidden');
@@ -1187,7 +1329,6 @@
       }
       if (loginHint) loginHint.classList.toggle('hidden', isOnline);
     }
-
     function getOfflineQueue() {
       try { return JSON.parse(localStorage.getItem(STORAGE_KEYS.QUEUE) || '[]'); } catch (e) { return []; }
     }
@@ -1202,11 +1343,8 @@
       if (q.length > 0) {
         badge.textContent = `${q.length} menunggu`;
         badge.classList.remove('hidden');
-      } else {
-        badge.classList.add('hidden');
-      }
+      } else badge.classList.add('hidden');
     }
-
     async function pingServer() {
       if (!navigator.onLine) { setNetworkStatus(false); return false; }
       try {
@@ -1224,7 +1362,6 @@
         return false;
       }
     }
-
     async function syncOfflineQueue(manualTrigger = false) {
       if (isSyncingQueue) return;
       const queue = getOfflineQueue();
@@ -1270,9 +1407,7 @@
       if (navigator.onLine && getOfflineQueue().length > 0) {
         const alive = await pingServer();
         if (alive) syncOfflineQueue(false);
-      } else if (!navigator.onLine) {
-        setNetworkStatus(false);
-      }
+      } else if (!navigator.onLine) setNetworkStatus(false);
     }, 30000);
 
     // =====================================================================
@@ -1288,6 +1423,8 @@
       const today = new Date().toISOString().split('T')[0];
       document.getElementById('lap-start').value = today;
       document.getElementById('lap-end').value = today;
+      document.getElementById('hist-start').value = today;
+      document.getElementById('hist-end').value = today;
 
       try {
         const savedSet = JSON.parse(localStorage.getItem(STORAGE_KEYS.PENGATURAN) || 'null');
@@ -1350,12 +1487,22 @@
       document.getElementById('user-display-role').textContent = currentUser.role;
 
       const role = currentUser.role;
+      const isAdminOrOwner = (role === 'admin' || role === 'owner');
+      const isOwner = (role === 'owner');
+
       document.querySelectorAll('.role-admin-owner').forEach(el => {
-        el.classList.toggle('hidden', !(role === 'admin' || role === 'owner'));
+        el.classList.toggle('hidden', !isAdminOrOwner);
       });
       document.querySelectorAll('.role-owner').forEach(el => {
-        el.classList.toggle('hidden', role !== 'owner');
+        el.classList.toggle('hidden', !isOwner);
       });
+
+      const sub = document.getElementById('histori-subtitle');
+      if (sub) {
+        if (role === 'kasir') sub.textContent = 'Menampilkan histori transaksi Anda sendiri (hanya lihat & cetak ulang).';
+        else if (role === 'admin') sub.textContent = 'Menampilkan seluruh transaksi (hanya baca & cetak ulang).';
+        else sub.textContent = 'Menampilkan seluruh transaksi dengan akses Edit & Hapus khusus Owner.';
+      }
 
       updateQueueBadge();
       renderKasirProdukList();
@@ -1368,6 +1515,7 @@
       localStorage.removeItem(STORAGE_KEYS.USER);
       currentUser = null;
       cart = [];
+      historiCache = [];
       document.getElementById('app-view').classList.add('hidden');
       document.getElementById('login-view').classList.remove('hidden');
       document.getElementById('login-password').value = '';
@@ -1375,6 +1523,16 @@
     }
 
     function switchTab(tab) {
+      const role = currentUser ? currentUser.role : 'kasir';
+      if ((tab === 'produk' || tab === 'laporan') && role === 'kasir') {
+        showToast('Akses ditolak.', 'error');
+        return;
+      }
+      if (tab === 'users' && role !== 'owner') {
+        showToast('Akses ditolak. Khusus Owner.', 'error');
+        return;
+      }
+
       closeCameraScanner();
       document.querySelectorAll('.tab-section').forEach(s => s.classList.add('hidden'));
       document.getElementById('tab-' + tab).classList.remove('hidden');
@@ -1393,6 +1551,7 @@
       });
 
       if (tab === 'kasir') setTimeout(() => document.getElementById('kasir-search').focus(), 50);
+      else if (tab === 'histori') loadHistoriTransaksi();
       else if (tab === 'produk') renderManageProdukTable();
       else if (tab === 'laporan') { loadLaporan(); loadPengaturanPoin(); }
       else if (tab === 'users') loadUsers();
@@ -1456,13 +1615,335 @@
           localStorage.setItem(STORAGE_KEYS.PENGATURAN, JSON.stringify(pengaturanPoin));
           recalcTotals();
           showToast('Pengaturan poin berhasil disimpan!', 'success');
-        } else {
-          showToast(res.error || 'Gagal menyimpan pengaturan.', 'error');
-        }
+        } else showToast(res.error || 'Gagal menyimpan pengaturan.', 'error');
       } catch (err) {
         if (err.message !== 'SESSION_EXPIRED') showToast('Offline: gagal menyimpan pengaturan.', 'warning');
       }
     });
+
+    // =====================================================================
+    // HISTORI TRANSAKSI (LIHAT DETAIL, CETAK ULANG, EDIT & HAPUS OWNER)
+    // =====================================================================
+    async function loadHistoriTransaksi() {
+      const startDate = document.getElementById('hist-start').value;
+      const endDate = document.getElementById('hist-end').value;
+      const tbody = document.getElementById('histori-tbody');
+      tbody.innerHTML = `<tr><td colspan="8" class="p-6 text-center text-zinc-400 text-sm">Memuat histori transaksi...</td></tr>`;
+
+      try {
+        const res = await callApi({
+          action: 'getHistoriTransaksi',
+          token: localStorage.getItem(STORAGE_KEYS.TOKEN),
+          startDate,
+          endDate
+        });
+        if (isApiSuccess(res)) {
+          historiCache = res.data || [];
+          renderHistoriTable();
+        } else {
+          tbody.innerHTML = `<tr><td colspan="8" class="p-6 text-center text-red-500 text-sm">${res.error || 'Gagal memuat histori.'}</td></tr>`;
+        }
+      } catch (err) {
+        if (err.message !== 'SESSION_EXPIRED') {
+          tbody.innerHTML = `<tr><td colspan="8" class="p-6 text-center text-amber-600 text-sm">Offline: tidak dapat memuat histori dari server.</td></tr>`;
+        }
+      }
+    }
+
+    function renderHistoriTable() {
+      const q = document.getElementById('hist-search').value.trim().toLowerCase();
+      const role = currentUser ? currentUser.role : 'kasir';
+      const isPrivileged = (role === 'owner' || role === 'admin');
+      const isOwner = (role === 'owner');
+
+      const rows = historiCache.filter(t => {
+        if (!q) return true;
+        return String(t.no_nota || '').toLowerCase().includes(q) ||
+          String(t.nama_kasir || '').toLowerCase().includes(q);
+      });
+
+      document.getElementById('hist-count').textContent = rows.length;
+      const tbody = document.getElementById('histori-tbody');
+
+      if (rows.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="${isPrivileged ? 8 : 7}" class="p-6 text-center text-zinc-400 text-sm">Tidak ada transaksi ditemukan.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = rows.map(t => {
+        const tglShort = String(t.tanggal || '').replace('T', ' ').substring(0, 16);
+        return `
+          <tr class="hover:bg-zinc-50 dark:hover:bg-zinc-800/40">
+            <td class="px-3 py-2.5 font-mono text-xs font-semibold whitespace-nowrap">${t.no_nota}</td>
+            <td class="px-3 py-2.5 text-xs whitespace-nowrap text-zinc-500">${tglShort}</td>
+            <td class="px-3 py-2.5 text-xs">${t.nama_kasir || '-'}</td>
+            <td class="px-3 py-2.5 text-xs font-semibold">${t.tipe_pelanggan}</td>
+            <td class="px-3 py-2.5 text-xs">${t.metode_bayar}</td>
+            <td class="px-3 py-2.5 text-right font-bold text-emerald-600 dark:text-emerald-400 whitespace-nowrap">${formatRp(t.total)}</td>
+            ${isPrivileged ? `<td class="px-3 py-2.5 text-right text-xs font-semibold whitespace-nowrap">${formatRp(t.laba_kotor)}</td>` : ''}
+            <td class="px-3 py-2.5 text-center whitespace-nowrap">
+              <div class="inline-flex items-center gap-1">
+                <button type="button" onclick="openHistDetail('${t.no_nota}')" class="px-2 py-1 rounded bg-zinc-200 dark:bg-zinc-800 hover:bg-zinc-300 text-[11px] font-semibold">Detail</button>
+                <button type="button" onclick="reprintHistori('${t.no_nota}')" class="px-2 py-1 rounded bg-zinc-900 dark:bg-emerald-600 text-white text-[11px] font-semibold">Cetak</button>
+                ${isOwner ? `
+                  <button type="button" onclick="openEditTrx('${t.no_nota}')" class="px-2 py-1 rounded bg-amber-500 hover:bg-amber-400 text-white text-[11px] font-semibold">Edit</button>
+                  <button type="button" onclick="confirmDeleteTrx('${t.no_nota}')" class="px-2 py-1 rounded bg-red-600 hover:bg-red-500 text-white text-[11px] font-semibold">Hapus</button>
+                ` : ''}
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function openHistDetail(noNota) {
+      const t = historiCache.find(x => x.no_nota === noNota);
+      if (!t) return;
+      activeDetailTx = t;
+      const isPrivileged = currentUser && (currentUser.role === 'owner' || currentUser.role === 'admin');
+
+      document.getElementById('hd-nota').textContent = t.no_nota;
+      document.getElementById('hd-tanggal').textContent = String(t.tanggal || '').replace('T', ' ').substring(0, 19);
+      document.getElementById('hd-kasir').textContent = t.nama_kasir || '-';
+      document.getElementById('hd-tipe').textContent = t.tipe_pelanggan;
+      document.getElementById('hd-metode').textContent = t.metode_bayar;
+      document.getElementById('hd-total').textContent = formatRp(t.total);
+      document.getElementById('hd-bayar').textContent = formatRp(t.bayar);
+      document.getElementById('hd-kembalian').textContent = formatRp(t.kembalian);
+      document.getElementById('hd-poin').textContent = `${t.poin_didapat || 0} poin`;
+
+      const labaRow = document.getElementById('hd-laba-row');
+      if (isPrivileged) {
+        labaRow.classList.remove('hidden');
+        document.getElementById('hd-laba').textContent = formatRp(t.laba_kotor || 0);
+      } else {
+        labaRow.classList.add('hidden');
+      }
+
+      document.getElementById('hd-items-tbody').innerHTML = (t.items || []).map(it => `
+        <tr>
+          <td class="px-3 py-2 font-medium">${it.nama_produk} <span class="text-zinc-400">(${it.satuan_jual || it.tipe_satuan})</span></td>
+          <td class="px-2 py-2 text-center font-bold">${it.qty}</td>
+          <td class="px-3 py-2 text-right">${formatRp(it.harga_satuan)}</td>
+          <td class="px-3 py-2 text-right font-semibold">${formatRp(it.subtotal)}</td>
+        </tr>
+      `).join('');
+
+      document.getElementById('modal-hist-detail').classList.remove('hidden');
+    }
+
+    function closeHistDetailModal() {
+      document.getElementById('modal-hist-detail').classList.add('hidden');
+    }
+
+    function reprintHistori(noNota) {
+      const t = historiCache.find(x => x.no_nota === noNota);
+      if (!t) return;
+      lastReceiptData = {
+        no_nota: t.no_nota,
+        tanggal: String(t.tanggal || '').replace('T', ' ').substring(0, 19),
+        kasir: t.nama_kasir || '-',
+        tipe_pelanggan: t.tipe_pelanggan,
+        metode_bayar: t.metode_bayar,
+        items: (t.items || []).map(it => ({
+          nama_produk: it.nama_produk,
+          qty: it.qty,
+          harga_satuan: it.harga_satuan,
+          tipe_satuan: it.tipe_satuan || 'kecil',
+          satuan: it.satuan_jual || 'pcs',
+          satuan_besar: it.satuan_jual || 'dus'
+        })),
+        total: t.total,
+        bayar: t.bayar,
+        kembalian: t.kembalian,
+        poin_didapat: t.poin_didapat || 0
+      };
+      printReceiptUSB();
+    }
+
+    function reprintFromDetail() {
+      if (activeDetailTx) reprintHistori(activeDetailTx.no_nota);
+    }
+
+    async function confirmDeleteTrx(noNota) {
+      if (!currentUser || currentUser.role !== 'owner') {
+        showToast('Akses ditolak. Hanya Owner yang boleh menghapus transaksi.', 'error');
+        return;
+      }
+      if (!confirm(`Yakin ingin MENGHAPUS transaksi ${noNota}?\n\nStok barang yang terjual pada nota ini akan otomatis dikembalikan ke stok gudang.`)) {
+        return;
+      }
+
+      try {
+        const res = await callApi({
+          action: 'deleteTransaksi',
+          token: localStorage.getItem(STORAGE_KEYS.TOKEN),
+          no_nota: noNota
+        });
+        if (isApiSuccess(res)) {
+          showToast(res.message || 'Transaksi dihapus & stok dikembalikan.', 'success');
+          await loadHistoriTransaksi();
+          refreshProdukCache(false);
+        } else {
+          showToast(res.error || 'Gagal menghapus transaksi.', 'error');
+        }
+      } catch (err) {
+        if (err.message !== 'SESSION_EXPIRED') showToast('Gagal terhubung ke server.', 'error');
+      }
+    }
+
+    function openEditTrx(noNota) {
+      if (!currentUser || currentUser.role !== 'owner') {
+        showToast('Akses ditolak. Hanya Owner yang boleh mengedit transaksi.', 'error');
+        return;
+      }
+      const t = historiCache.find(x => x.no_nota === noNota);
+      if (!t) return;
+
+      editingTx = t;
+      editingTxItems = (t.items || []).map(it => {
+        const p = produkCache.find(x => x.kode_barcode === it.kode_barcode) || {};
+        const isBesar = (it.tipe_satuan === 'besar' || it.is_satuan_besar === true);
+        const modalKecil = Number(p.harga_modal || it.harga_modal || 0);
+        const minNego = Number(p.harga_min_nego || modalKecil);
+        const modalBesar = Number(p.harga_modal_besar || it.harga_modal || 0);
+        return {
+          kode_barcode: it.kode_barcode,
+          nama_produk: it.nama_produk,
+          satuan_jual: it.satuan_jual || (isBesar ? (p.satuan_besar || 'dus') : (p.satuan || 'pcs')),
+          tipe_satuan: isBesar ? 'besar' : 'kecil',
+          is_satuan_besar: isBesar,
+          qty: Number(it.qty || 1),
+          harga_satuan: Number(it.harga_satuan || 0),
+          min_allowed: isBesar ? modalBesar : Math.max(minNego, modalKecil)
+        };
+      });
+
+      document.getElementById('et-nota-label').textContent = t.no_nota;
+      document.getElementById('et-tipe').value = t.tipe_pelanggan || 'UMUM';
+      document.getElementById('et-metode').value = t.metode_bayar || 'TUNAI';
+      document.getElementById('et-bayar').value = formatAngka(t.bayar || 0);
+
+      renderEditTrxItems();
+      document.getElementById('modal-edit-trx').classList.remove('hidden');
+    }
+
+    function closeEditTrxModal() {
+      document.getElementById('modal-edit-trx').classList.add('hidden');
+      editingTx = null;
+      editingTxItems = [];
+    }
+
+    function renderEditTrxItems() {
+      const tbody = document.getElementById('et-items-tbody');
+      if (editingTxItems.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" class="p-4 text-center text-zinc-400">Minimal harus ada 1 barang.</td></tr>`;
+        recalcEditTrxTotals();
+        return;
+      }
+
+      tbody.innerHTML = editingTxItems.map((it, idx) => {
+        const invalid = it.harga_satuan < it.min_allowed;
+        return `
+          <tr>
+            <td class="px-3 py-2">
+              <div class="font-semibold">${it.nama_produk}</div>
+              <div class="text-[10px] text-zinc-500">Satuan: ${it.satuan_jual} • Min: ${formatRp(it.min_allowed)}</div>
+            </td>
+            <td class="px-2 py-2 text-center">
+              <input type="number" min="1" value="${it.qty}" onchange="updateEditTrxQty(${idx}, this.value)"
+                class="w-16 px-2 py-1 rounded border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 text-center font-bold" />
+            </td>
+            <td class="px-3 py-2 text-right">
+              <input type="text" inputmode="numeric" value="${formatAngka(it.harga_satuan)}"
+                oninput="updateEditTrxHarga(${idx}, this)"
+                class="w-28 px-2 py-1 rounded border text-right font-bold ${invalid ? 'border-red-500 bg-red-50 text-red-700' : 'border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950'}" />
+            </td>
+            <td class="px-3 py-2 text-right font-semibold" id="et-sub-${idx}">${formatRp(it.qty * it.harga_satuan)}</td>
+            <td class="px-2 py-2 text-center">
+              <button type="button" onclick="removeEditTrxItem(${idx})" class="text-red-500 hover:text-red-700 font-bold">✕</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+      recalcEditTrxTotals();
+    }
+
+    function updateEditTrxQty(idx, val) {
+      editingTxItems[idx].qty = Math.max(1, Number(val || 1));
+      const subEl = document.getElementById(`et-sub-${idx}`);
+      if (subEl) subEl.textContent = formatRp(editingTxItems[idx].qty * editingTxItems[idx].harga_satuan);
+      recalcEditTrxTotals();
+    }
+
+    function updateEditTrxHarga(idx, inputEl) {
+      formatRupiahInput(inputEl);
+      const it = editingTxItems[idx];
+      it.harga_satuan = parseRupiah(inputEl.value);
+      const invalid = it.harga_satuan < it.min_allowed;
+      inputEl.className = `w-28 px-2 py-1 rounded border text-right font-bold ${invalid ? 'border-red-500 bg-red-50 text-red-700' : 'border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950'}`;
+      const subEl = document.getElementById(`et-sub-${idx}`);
+      if (subEl) subEl.textContent = formatRp(it.qty * it.harga_satuan);
+      recalcEditTrxTotals();
+    }
+
+    function removeEditTrxItem(idx) {
+      editingTxItems.splice(idx, 1);
+      renderEditTrxItems();
+    }
+
+    function recalcEditTrxTotals() {
+      let total = 0;
+      let hasInvalid = false;
+      editingTxItems.forEach(it => {
+        total += it.qty * it.harga_satuan;
+        if (it.harga_satuan < it.min_allowed) hasInvalid = true;
+      });
+      const bayar = parseRupiah(document.getElementById('et-bayar').value);
+      document.getElementById('et-total').textContent = formatRp(total);
+      document.getElementById('et-kembalian').textContent = formatRp(Math.max(0, bayar - total));
+      document.getElementById('et-warning').classList.toggle('hidden', !hasInvalid);
+      document.getElementById('btn-save-edit-trx').disabled = (editingTxItems.length === 0 || hasInvalid);
+    }
+
+    async function saveEditTransaksi() {
+      if (!editingTx) return;
+      const btn = document.getElementById('btn-save-edit-trx');
+      btn.disabled = true;
+      btn.textContent = 'Menyimpan...';
+
+      try {
+        const res = await callApi({
+          action: 'editTransaksi',
+          token: localStorage.getItem(STORAGE_KEYS.TOKEN),
+          no_nota: editingTx.no_nota,
+          tipe_pelanggan: document.getElementById('et-tipe').value,
+          metode_bayar: document.getElementById('et-metode').value,
+          bayar: parseRupiah(document.getElementById('et-bayar').value),
+          items: editingTxItems.map(it => ({
+            kode_barcode: it.kode_barcode,
+            qty: it.qty,
+            harga_satuan: it.harga_satuan,
+            tipe_satuan: it.tipe_satuan,
+            is_satuan_besar: it.is_satuan_besar
+          }))
+        });
+
+        if (isApiSuccess(res)) {
+          showToast(res.message || 'Transaksi berhasil diperbarui.', 'success');
+          closeEditTrxModal();
+          await loadHistoriTransaksi();
+          refreshProdukCache(false);
+        } else {
+          showToast(res.error || 'Gagal memperbarui transaksi.', 'error');
+        }
+      } catch (err) {
+        if (err.message !== 'SESSION_EXPIRED') showToast('Gagal terhubung ke server.', 'error');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Simpan Perubahan';
+      }
+    }
 
     // =====================================================================
     // KASIR: PENCARIAN INSTAN & DUAL BARCODE SCANNER USB/BLUETOOTH
@@ -1566,13 +2047,8 @@
       const activeClass = 'flex items-center justify-center gap-2.5 p-3.5 rounded-2xl border-2 font-bold text-sm sm:text-base transition bg-zinc-900 text-white border-zinc-900 dark:bg-emerald-600 dark:border-emerald-600 shadow-sm';
       const inactiveClass = 'flex items-center justify-center gap-2.5 p-3.5 rounded-2xl border-2 font-bold text-sm sm:text-base transition bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 border-zinc-200 dark:border-zinc-800 hover:border-emerald-500';
 
-      if (tipe === 'UMUM') {
-        btnUmum.className = activeClass;
-        btnTeng.className = inactiveClass;
-      } else {
-        btnTeng.className = activeClass;
-        btnUmum.className = inactiveClass;
-      }
+      if (tipe === 'UMUM') { btnUmum.className = activeClass; btnTeng.className = inactiveClass; }
+      else { btnTeng.className = activeClass; btnUmum.className = inactiveClass; }
       if (badge) badge.textContent = tipe;
 
       cart.forEach(item => {
@@ -1628,7 +2104,6 @@
       item.harga_satuan = getHargaTier(item, tipePelanggan, item.qty);
       renderCart();
     }
-
     function updateCartQty(idx, delta) {
       const item = cart[idx];
       if (!item) return;
@@ -1637,14 +2112,12 @@
       else if (!item.is_nego) item.harga_satuan = getHargaTier(item, tipePelanggan, item.qty);
       renderCart();
     }
-
     function getMinAllowedPrice(item) {
       if (item.tipe_satuan === 'besar' && Number(item.isi_per_satuan_besar) > 0) {
         return Number(item.harga_modal_besar || 0);
       }
       return Number(item.harga_min_nego || 0);
     }
-
     function updateCartHarga(idx, inputEl) {
       formatRupiahInput(inputEl);
       const item = cart[idx];
@@ -1667,7 +2140,6 @@
       if (errEl) errEl.classList.toggle('hidden', !isBelowMin);
       recalcTotals();
     }
-
     function removeCartItem(idx) {
       cart.splice(idx, 1);
       renderCart();
@@ -1905,10 +2377,10 @@
       if (!lastReceiptData) return;
       const d = lastReceiptData;
       const lines = d.items.map(i => {
-        const sat = i.tipe_satuan === 'besar' ? i.satuan_besar : i.satuan;
+        const sat = i.tipe_satuan === 'besar' ? (i.satuan_besar || i.satuan) : (i.satuan || 'pcs');
         return `
           <div style="display:flex;justify-content:space-between;margin-top:2px;">
-            <span>${i.nama_produk.substring(0, 22)}</span>
+            <span>${String(i.nama_produk || '').substring(0, 22)}</span>
           </div>
           <div style="display:flex;justify-content:space-between;">
             <span>${i.qty} ${sat} x ${Number(i.harga_satuan).toLocaleString('id-ID')}</span>
@@ -1984,8 +2456,8 @@
         let text = `${STORE_NAME}\n${STORE_ADDRESS}\n${STORE_PHONE}\n--------------------------------\n`;
         text += `Nota : ${d.no_nota}\nTgl  : ${d.tanggal}\nKasir: ${d.kasir} (${d.tipe_pelanggan})\n--------------------------------\n`;
         d.items.forEach(i => {
-          const sat = i.tipe_satuan === 'besar' ? i.satuan_besar : i.satuan;
-          text += `${i.nama_produk.substring(0, 32)}\n`;
+          const sat = i.tipe_satuan === 'besar' ? (i.satuan_besar || i.satuan) : (i.satuan || 'pcs');
+          text += `${String(i.nama_produk || '').substring(0, 32)}\n`;
           text += padRow(`${i.qty} ${sat} x ${Number(i.harga_satuan).toLocaleString('id-ID')}`, Number(i.qty * i.harga_satuan).toLocaleString('id-ID'));
         });
         text += '--------------------------------\n';
@@ -2254,7 +2726,6 @@
         updated_at: new Date().toISOString()
       };
 
-      // OPTIMISTIC UI: langsung perbarui cache lokal, tabel, tutup modal, notifikasi instan
       const idx = produkCache.findIndex(x => String(x.kode_barcode) === produk.kode_barcode);
       if (idx >= 0) produkCache[idx] = produk;
       else produkCache.unshift(produk);
@@ -2290,9 +2761,7 @@
           document.body.removeChild(a);
           URL.revokeObjectURL(url);
           showToast('File CSV berhasil diunduh!', 'success');
-        } else {
-          showToast(res.error || 'Gagal mengekspor data produk.', 'error');
-        }
+        } else showToast(res.error || 'Gagal mengekspor data produk.', 'error');
       } catch (err) {
         if (err.message !== 'SESSION_EXPIRED') showToast('Gagal terhubung ke server.', 'error');
       }
@@ -2321,9 +2790,7 @@
           document.getElementById('lap-omzet-umum').textContent = formatRp(r.omzet_umum);
           document.getElementById('lap-omzet-tengkulak').textContent = formatRp(r.omzet_tengkulak);
           document.getElementById('lap-total-poin').textContent = `${r.total_poin_diberikan || 0} poin`;
-        } else {
-          showToast(res.error || 'Gagal memuat laporan.', 'error');
-        }
+        } else showToast(res.error || 'Gagal memuat laporan.', 'error');
       } catch (err) {
         if (err.message !== 'SESSION_EXPIRED') showToast('Offline: gagal memuat laporan.', 'warning');
       }
@@ -2394,9 +2861,7 @@
           showToast('Akun staf berhasil dibuat.', 'success');
           closeUserModal();
           loadUsers();
-        } else {
-          showToast(res.error || 'Gagal membuat akun.', 'error');
-        }
+        } else showToast(res.error || 'Gagal membuat akun.', 'error');
       } catch (err) {
         if (err.message !== 'SESSION_EXPIRED') showToast('Terjadi kesalahan.', 'error');
       }
@@ -2413,9 +2878,7 @@
         if (isApiSuccess(res)) {
           showToast(res.message || 'Status akun diperbarui.', 'success');
           loadUsers();
-        } else {
-          showToast(res.error || 'Gagal mengubah status.', 'error');
-        }
+        } else showToast(res.error || 'Gagal mengubah status.', 'error');
       } catch (err) {
         if (err.message !== 'SESSION_EXPIRED') showToast('Terjadi kesalahan.', 'error');
       }
