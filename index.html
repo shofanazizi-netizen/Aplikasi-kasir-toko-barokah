@@ -64,10 +64,10 @@
   <!-- KONFIGURASI TOKO & BACKEND API                                        -->
   <!-- ===================================================================== -->
   <script>
-    const API_URL = 'https://script.google.com/macros/s/AKfycbzIsFEX2waK1mhPmNcJCOYFKVonFh8sx6YdYWz0c6cC7Z9_E_7bgLQa09tXA3BAg2e1ZA/exec';
-    const STORE_NAME = 'TOKO BAROKAH BRAMBANG';
-    const STORE_ADDRESS = 'Jl. Raya Desa Taman Sareh Sampang';
-    const STORE_PHONE = '0877-1740-9369';
+    const API_URL = 'GANTI_DENGAN_URL_APPS_SCRIPT_ANDA';
+    const STORE_NAME = 'TOKO BAROKAH';
+    const STORE_ADDRESS = 'Jl. Raya Desa No. 01, Sampang';
+    const STORE_PHONE = '0812-3456-7890';
   </script>
 
   <!-- Toast Notification -->
@@ -127,7 +127,6 @@
     <!-- Navbar Atas -->
     <header class="sticky top-0 z-30 bg-white/95 dark:bg-zinc-900/95 backdrop-blur border-b border-zinc-200 dark:border-zinc-800 px-3 sm:px-5 py-2.5">
       <div class="max-w-[1600px] mx-auto flex flex-wrap items-center justify-between gap-2">
-        <!-- Brand & Nav -->
         <div class="flex items-center gap-3 sm:gap-5">
           <div class="flex items-center gap-2">
             <div class="w-8 h-8 rounded-lg bg-emerald-600 text-white flex items-center justify-center font-bold">P</div>
@@ -136,20 +135,17 @@
           <nav class="flex items-center gap-1 overflow-x-auto">
             <button onclick="switchTab('kasir')" data-tab="kasir" class="nav-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap transition">Kasir</button>
             <button onclick="switchTab('produk')" data-tab="produk" class="nav-btn role-admin-owner hidden px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap transition">Produk & Stok</button>
-            <button onclick="switchTab('laporan')" data-tab="laporan" class="nav-btn role-admin-owner hidden px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap transition">Laporan</button>
+            <button onclick="switchTab('laporan')" data-tab="laporan" class="nav-btn role-admin-owner hidden px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap transition">Laporan & Poin</button>
             <button onclick="switchTab('users')" data-tab="users" class="nav-btn role-owner hidden px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap transition">Akun Staf</button>
           </nav>
         </div>
 
-        <!-- Kanan: Status Online/Offline, Antrean Sync, Printer, Refresh, Tema, User -->
         <div class="flex items-center flex-wrap gap-1.5 sm:gap-2">
-          <!-- Indikator Status Jaringan -->
           <div id="net-status-badge" class="flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-400">
             <span id="net-dot" class="w-2 h-2 rounded-full bg-emerald-500"></span>
             <span id="net-text">Online</span>
           </div>
 
-          <!-- Badge Antrean Offline & Tombol Sinkron Sekarang -->
           <button type="button" onclick="syncOfflineQueue(true)" id="btn-sync-now"
             class="px-2.5 py-1.5 rounded-lg border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-xs font-semibold flex items-center gap-1.5"
             title="Kirim transaksi yang tertunda ke server">
@@ -190,7 +186,7 @@
       <!-- ================================================================= -->
       <section id="tab-kasir" class="tab-section space-y-4">
 
-        <!-- Tombol Besar Pergantian Harga Dinamis di Atas Dashboard Kasir -->
+        <!-- Tombol Besar Pergantian Harga Dinamis -->
         <div class="grid grid-cols-2 gap-3">
           <button type="button" onclick="setTipePelanggan('UMUM')" id="btn-tipe-umum-big"
             class="flex items-center justify-center gap-2.5 p-3.5 rounded-2xl border-2 font-bold text-sm sm:text-base transition bg-zinc-900 text-white border-zinc-900 dark:bg-emerald-600 dark:border-emerald-600 shadow-sm">
@@ -214,8 +210,10 @@
           </button>
         </div>
 
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
-          <!-- Kiri: Scan Barcode Ganda (USB + Kamera HP), Pencarian & Katalog Cepat -->
+        <!-- Di HP (< 768px / lg): Keranjang tampil di ATAS katalog produk (flex-col-reverse) -->
+        <div class="flex flex-col-reverse lg:grid lg:grid-cols-12 gap-4">
+
+          <!-- Katalog & Pencarian (Di Desktop: Kiri, Di HP: Bawah) -->
           <div class="lg:col-span-7 flex flex-col gap-3">
             <div class="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-xl p-3 sm:p-4">
               <div class="flex flex-col sm:flex-row gap-2">
@@ -226,7 +224,7 @@
                       class="w-full pl-9 pr-4 py-2.5 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600" />
                     <span class="absolute left-3 top-2.5 text-zinc-400">⌕</span>
                   </div>
-                  <button type="button" onclick="openCameraScanner('kasir')"
+                  <button type="button" onclick="openBarcodeScanner('kasir')"
                     class="px-3.5 py-2.5 rounded-lg bg-zinc-900 dark:bg-emerald-600 hover:bg-emerald-600 dark:hover:bg-emerald-500 text-white text-xs sm:text-sm font-semibold flex items-center gap-1.5 shrink-0 transition"
                     title="Scan Barcode dengan Kamera HP">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -243,13 +241,12 @@
               </div>
             </div>
 
-            <!-- Hasil Pencarian Produk -->
-            <div class="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-xl overflow-hidden flex-1 flex flex-col min-h-[300px]">
+            <div class="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-xl overflow-hidden flex-1 flex flex-col min-h-[280px]">
               <div class="overflow-y-auto max-h-[calc(100vh-310px)] divide-y divide-zinc-100 dark:divide-zinc-800" id="kasir-product-list"></div>
             </div>
           </div>
 
-          <!-- Kanan: Keranjang & Pembayaran -->
+          <!-- Keranjang & Pembayaran (Di Desktop: Kanan, Di HP: ATAS) -->
           <div class="lg:col-span-5 flex flex-col gap-3">
             <div class="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-xl p-3 sm:p-4 flex flex-col h-full">
               <div class="flex items-center justify-between gap-2 pb-3 border-b border-zinc-200 dark:border-zinc-800">
@@ -269,14 +266,18 @@
 
               <!-- Peringatan Anti-Rugi -->
               <div id="nego-warning-box" class="hidden mb-3 p-2.5 rounded-lg bg-red-50 dark:bg-red-950/50 border border-red-300 dark:border-red-800 text-red-700 dark:text-red-300 text-xs font-semibold">
-                ⚠️ Ada barang dengan harga di bawah batas minimum nego! Perbaiki harga untuk mengaktifkan tombol Bayar.
+                ⚠️ Ada barang dengan harga di bawah batas minimum / modal! Perbaiki harga untuk mengaktifkan tombol Bayar.
               </div>
 
-              <!-- Ringkasan & Input Bayar -->
+              <!-- Ringkasan, Estimasi Poin & Input Bayar -->
               <div class="border-t border-zinc-200 dark:border-zinc-800 pt-3 space-y-2.5">
                 <div class="flex justify-between items-center text-base sm:text-lg font-bold">
                   <span>TOTAL</span>
                   <span id="cart-total" class="text-emerald-600 dark:text-emerald-400">Rp 0</span>
+                </div>
+                <div class="flex justify-between items-center text-xs font-semibold text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 px-2.5 py-1.5 rounded-lg">
+                  <span>Poin Didapat</span>
+                  <span id="cart-poin-estimasi">0 poin</span>
                 </div>
 
                 <div class="grid grid-cols-2 gap-2">
@@ -296,7 +297,6 @@
                   </div>
                 </div>
 
-                <!-- Tombol Uang Pas / Cepat -->
                 <div class="flex gap-1.5 flex-wrap">
                   <button type="button" onclick="setBayarPas()" class="px-2.5 py-1 text-[11px] font-semibold rounded border border-zinc-300 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800">Uang Pas</button>
                   <button type="button" onclick="addBayar(10000)" class="px-2 py-1 text-[11px] font-medium rounded border border-zinc-300 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800">+10rb</button>
@@ -326,14 +326,14 @@
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <h2 class="text-lg font-bold">Manajemen Produk & Stok</h2>
-            <p class="text-xs text-zinc-500 dark:text-zinc-400">Kelola harga umum ecer/grosir, tengkulak, modal, batas nego, serta ekspor CSV.</p>
+            <p class="text-xs text-zinc-500 dark:text-zinc-400">Kelola harga umum ecer/grosir, tengkulak, satuan besar (dus/karton), hitung stok, dan ekspor CSV.</p>
           </div>
           <div class="flex gap-2">
             <button onclick="exportProdukCsv()" class="role-admin-owner hidden px-3.5 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-sm font-semibold">
               ⬇ Ekspor Data Barang (CSV)
             </button>
-            <button onclick="openProdukModal()" class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold">
-              + Tambah Produk
+            <button onclick="openProdukModal()" class="role-admin-owner hidden px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold">
+              + Tambah Barang
             </button>
           </div>
         </div>
@@ -350,10 +350,9 @@
                 <th class="px-3 py-2.5">Barcode</th>
                 <th class="px-3 py-2.5">Nama Produk</th>
                 <th class="px-3 py-2.5 text-right">H. Umum</th>
-                <th class="px-3 py-2.5 text-right">H. Grosir (Min)</th>
+                <th class="px-3 py-2.5 text-right">Satuan Besar</th>
                 <th class="px-3 py-2.5 text-right">H. Tengkulak</th>
                 <th class="px-3 py-2.5 text-right">H. Modal</th>
-                <th class="px-3 py-2.5 text-right">Min Nego</th>
                 <th class="px-3 py-2.5 text-right">Stok</th>
                 <th class="px-3 py-2.5 text-center">Aksi</th>
               </tr>
@@ -364,7 +363,7 @@
       </section>
 
       <!-- ================================================================= -->
-      <!-- TAB 3: LAPORAN KEUANGAN (Owner & Admin)                           -->
+      <!-- TAB 3: LAPORAN & PENGATURAN POIN (Owner & Admin)                  -->
       <!-- ================================================================= -->
       <section id="tab-laporan" class="tab-section hidden space-y-4">
         <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-xl p-4">
@@ -409,9 +408,36 @@
             <div id="lap-omzet-tengkulak" class="text-xl font-bold mt-1">Rp 0</div>
           </div>
           <div class="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-xl p-4">
-            <div class="text-xs font-semibold text-zinc-500 uppercase">Jumlah Item Nego</div>
-            <div id="lap-item-nego" class="text-xl font-bold mt-1">0</div>
+            <div class="text-xs font-semibold text-zinc-500 uppercase">Total Poin Diberikan</div>
+            <div id="lap-total-poin" class="text-xl font-bold text-emerald-600 dark:text-emerald-400 mt-1">0 poin</div>
           </div>
+        </div>
+
+        <!-- Form Pengaturan Poin Belanja (Khusus Owner & Admin) -->
+        <div class="role-admin-owner hidden bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-xl p-4 sm:p-5 space-y-3">
+          <div>
+            <h3 class="font-bold text-base">Pengaturan Poin Belanja</h3>
+            <p class="text-xs text-zinc-500 dark:text-zinc-400">Setiap transaksi akan otomatis menghitung poin berdasarkan aturan di bawah ini.</p>
+          </div>
+          <form id="form-pengaturan-poin" class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
+            <div>
+              <label class="block text-xs font-semibold mb-1">Kelipatan Belanja (Rp)</label>
+              <input type="text" inputmode="numeric" id="set-poin-kelipatan" required oninput="formatRupiahInput(this)"
+                class="w-full px-3 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 text-sm font-bold text-right"
+                placeholder="10.000" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold mb-1">Poin Didapat</label>
+              <input type="number" id="set-poin-didapat" required min="0"
+                class="w-full px-3 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 text-sm font-bold text-right"
+                placeholder="1" />
+            </div>
+            <div>
+              <button type="submit" class="w-full py-2 px-4 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-sm">
+                Simpan Pengaturan Poin
+              </button>
+            </div>
+          </form>
         </div>
       </section>
 
@@ -451,7 +477,7 @@
   <!-- ===================================================================== -->
   <!-- MODAL: SCAN BARCODE KAMERA HP (html5-qrcode)                          -->
   <!-- ===================================================================== -->
-  <div id="modal-camera" class="hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4 no-print">
+  <div id="modal-camera" class="hidden fixed inset-0 z-[60] bg-black/80 flex items-center justify-center p-4 no-print">
     <div class="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl w-full max-w-md p-4 space-y-3">
       <div class="flex items-center justify-between">
         <div>
@@ -470,23 +496,23 @@
   </div>
 
   <!-- ===================================================================== -->
-  <!-- MODAL: PRODUK (TAMBAH/EDIT) - Format Titik Ribuan + Scan Kamera       -->
+  <!-- MODAL: PRODUK (TAMBAH/EDIT)                                           -->
   <!-- ===================================================================== -->
   <div id="modal-produk" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4 no-print">
-    <div class="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl w-full max-w-lg p-5 space-y-4 max-h-[95vh] overflow-y-auto">
+    <div class="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl w-full max-w-xl p-5 space-y-4 max-h-[95vh] overflow-y-auto">
       <div class="flex justify-between items-center">
-        <h3 class="font-bold text-base" id="modal-produk-title">Tambah Produk</h3>
+        <h3 class="font-bold text-base" id="modal-produk-title">Tambah Barang</h3>
         <button onclick="closeProdukModal()" class="text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 text-lg">✕</button>
       </div>
       <form id="form-produk" class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
         <div>
           <label class="block text-xs font-semibold mb-1">Kode Barcode *</label>
           <div class="flex gap-1.5">
-            <input type="text" id="p-kode" required class="w-full px-3 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950" />
-            <button type="button" onclick="openCameraScanner('produk')"
-              class="px-2.5 py-2 rounded-lg bg-zinc-900 dark:bg-emerald-600 text-white text-xs font-semibold shrink-0"
+            <input type="text" id="input-kode-barcode" required class="w-full px-3 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 font-mono" />
+            <button type="button" onclick="openBarcodeScanner('produk')"
+              class="px-3 py-2 rounded-lg bg-zinc-900 dark:bg-emerald-600 text-white text-xs font-semibold shrink-0"
               title="Scan Barcode ke Form">
-              📷
+              📷 Scan
             </button>
           </div>
         </div>
@@ -498,6 +524,13 @@
           <label class="block text-xs font-semibold mb-1">Nama Produk *</label>
           <input type="text" id="p-nama" required class="w-full px-3 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950" />
         </div>
+
+        <!-- Opsi Hitung Stok vs Tanpa Stok -->
+        <div class="sm:col-span-2 flex items-center gap-2 p-2.5 rounded-lg bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800">
+          <input type="checkbox" id="p-pakai-stok" checked class="w-4 h-4 accent-emerald-600 rounded" />
+          <label for="p-pakai-stok" class="text-xs font-semibold cursor-pointer">Hitung Stok Barang (jika tidak dicentang, stok tampil sebagai "Tanpa Stok")</label>
+        </div>
+
         <div>
           <label class="block text-xs font-semibold mb-1">Harga Umum Ecer (Rp) *</label>
           <input type="text" inputmode="numeric" id="p-umum" required oninput="formatRupiahInput(this)"
@@ -519,26 +552,53 @@
             class="w-full px-3 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 text-right" />
         </div>
         <div>
-          <label class="block text-xs font-semibold mb-1">Harga Modal (Rp) *</label>
-          <input type="text" inputmode="numeric" id="p-modal" required oninput="formatRupiahInput(this)"
+          <label class="block text-xs font-semibold mb-1">Harga Modal Pcs (Rp) *</label>
+          <input type="text" inputmode="numeric" id="p-modal" required oninput="formatRupiahInput(this); recalcModalBesar();"
             class="w-full px-3 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 text-right font-semibold" />
         </div>
         <div>
           <label class="block text-xs font-semibold mb-1">Harga Min Nego (Rp) *</label>
-          <input type="text" inputmode="numeric" id="p-min-nego" required oninput="formatRupiahInput(this)"
+          <input type="text" inputmode="numeric" id="p-min-nego" required oninput="formatRupiahInput(this); validateProdukAntiRugi();"
             class="w-full px-3 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 text-right font-semibold" />
         </div>
         <div>
-          <label class="block text-xs font-semibold mb-1">Stok</label>
-          <input type="number" id="p-stok" required class="w-full px-3 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950" />
+          <label class="block text-xs font-semibold mb-1">Stok (Satuan Kecil)</label>
+          <input type="number" id="p-stok" value="0" class="w-full px-3 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950" />
         </div>
         <div>
-          <label class="block text-xs font-semibold mb-1">Satuan</label>
-          <input type="text" id="p-satuan" placeholder="pcs / kg / dus" required class="w-full px-3 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950" />
+          <label class="block text-xs font-semibold mb-1">Satuan Kecil *</label>
+          <input type="text" id="p-satuan" placeholder="pcs / kg / btl" value="pcs" required class="w-full px-3 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950" />
         </div>
+
+        <!-- Satuan Harga Ganda (Dus / Karton) -->
+        <div class="sm:col-span-2 border-t border-zinc-200 dark:border-zinc-800 pt-2 mt-1">
+          <div class="text-xs font-bold text-emerald-700 dark:text-emerald-400">Satuan Besar (Opsional — misal: Dus / Karton / Ball)</div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1">Nama Satuan Besar</label>
+          <input type="text" id="p-satuan-besar" placeholder="dus / karton" class="w-full px-3 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1">Isi per Satuan Besar</label>
+          <input type="number" id="p-isi-besar" value="0" min="0" oninput="recalcModalBesar()"
+            class="w-full px-3 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 text-right" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1">Modal Satuan Besar (Otomatis)</label>
+          <input type="text" id="p-modal-besar" readonly value="0"
+            class="w-full px-3 py-2 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-100 dark:bg-zinc-800/60 text-right font-semibold text-zinc-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1">Harga Jual Besar (Rp)</label>
+          <input type="text" inputmode="numeric" id="p-jual-besar" value="0" oninput="formatRupiahInput(this); validateProdukAntiRugi();"
+            class="w-full px-3 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 text-right font-semibold" />
+        </div>
+
+        <div id="p-anti-rugi-err" class="hidden sm:col-span-2 p-2.5 rounded-lg bg-red-50 dark:bg-red-950/50 border border-red-300 dark:border-red-800 text-red-700 dark:text-red-300 text-xs font-semibold"></div>
+
         <div class="sm:col-span-2 flex justify-end gap-2 pt-2">
           <button type="button" onclick="closeProdukModal()" class="px-4 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 text-sm">Batal</button>
-          <button type="submit" class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-sm">Simpan</button>
+          <button type="submit" id="btn-simpan-produk" class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-sm">Simpan</button>
         </div>
       </form>
     </div>
@@ -597,6 +657,9 @@
         <div class="flex justify-between"><span class="text-zinc-500">Total</span><strong id="rec-total">Rp 0</strong></div>
         <div class="flex justify-between"><span class="text-zinc-500">Bayar</span><strong id="rec-bayar">Rp 0</strong></div>
         <div class="flex justify-between text-emerald-600 dark:text-emerald-400"><span>Kembalian</span><strong id="rec-kembalian">Rp 0</strong></div>
+        <div class="flex justify-between text-xs pt-1 border-t border-zinc-200 dark:border-zinc-800 text-emerald-700 dark:text-emerald-400">
+          <span>Poin Didapat</span><strong id="rec-poin">0 poin</strong>
+        </div>
       </div>
       <div class="grid grid-cols-1 gap-2">
         <button onclick="printReceiptUSB()" class="w-full py-2.5 rounded-lg bg-zinc-900 dark:bg-white dark:text-zinc-900 text-white font-semibold text-sm hover:opacity-90">
@@ -621,6 +684,7 @@
       USER: 'pos_user',
       PRODUK: 'pos_produk_cache',
       QUEUE: 'pos_offline_queue',
+      PENGATURAN: 'pos_pengaturan_cache',
       THEME: 'pos_theme'
     };
 
@@ -631,6 +695,7 @@
     let lastReceiptData = null;
     let isOnline = navigator.onLine;
     let isSyncingQueue = false;
+    let pengaturanPoin = { poin_kelipatan_belanja: 10000, poin_didapat: 1 };
 
     // Camera Scanner State (html5-qrcode)
     let html5QrScanner = null;
@@ -647,19 +712,16 @@
     function formatRp(num) {
       return 'Rp ' + Number(num || 0).toLocaleString('id-ID');
     }
-
     function formatAngka(num) {
       const n = Number(num || 0);
       if (isNaN(n) || n === 0) return '0';
       return n.toLocaleString('id-ID');
     }
-
     function parseRupiah(str) {
       if (typeof str === 'number') return isNaN(str) ? 0 : str;
       const cleaned = String(str || '').replace(/\D/g, '');
       return cleaned ? parseInt(cleaned, 10) : 0;
     }
-
     function formatRupiahInput(el) {
       if (!el) return;
       const raw = String(el.value || '').replace(/\D/g, '');
@@ -668,6 +730,12 @@
         return;
       }
       el.value = parseInt(raw, 10).toLocaleString('id-ID');
+    }
+    function hitungPoinBelanja(total) {
+      const kel = Number(pengaturanPoin.poin_kelipatan_belanja || 0);
+      const pts = Number(pengaturanPoin.poin_didapat || 0);
+      if (kel <= 0 || pts <= 0) return 0;
+      return Math.floor(total / kel) * pts;
     }
 
     function playBeep() {
@@ -684,13 +752,11 @@
         gain.connect(ctx.destination);
         osc.start();
         osc.stop(ctx.currentTime + 0.12);
-      } catch (e) { /* ignore audio errors */ }
+      } catch (e) { /* ignore */ }
     }
 
     function generateClientTxId() {
-      const ts = Date.now();
-      const rand = Math.floor(1000 + Math.random() * 9000);
-      return 'TX-' + ts + '-' + rand;
+      return 'TX-' + Date.now() + '-' + Math.floor(1000 + Math.random() * 9000);
     }
 
     function showToast(msg, type = 'info') {
@@ -708,7 +774,6 @@
       setTimeout(() => el.remove(), 3500);
     }
 
-    // Tema Light/Dark
     function initTheme() {
       const saved = localStorage.getItem(STORAGE_KEYS.THEME) || 'light';
       document.documentElement.classList.toggle('dark', saved === 'dark');
@@ -724,7 +789,6 @@
       document.querySelectorAll('.theme-icon').forEach(el => el.textContent = isDark ? '☀️' : '🌙');
     }
 
-    // Helper Fetch ke GAS
     async function callApi(payload, timeoutMs = 15000) {
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), timeoutMs);
@@ -746,9 +810,7 @@
         return data;
       } catch (err) {
         clearTimeout(timer);
-        if (err.message !== 'SESSION_EXPIRED') {
-          setNetworkStatus(false);
-        }
+        if (err.message !== 'SESSION_EXPIRED') setNetworkStatus(false);
         throw err;
       }
     }
@@ -758,14 +820,14 @@
     }
 
     // =====================================================================
-    // SCANNER KAMERA HP (html5-qrcode)
+    // SCANNER BARCODE KAMERA REUSABLE: openBarcodeScanner(mode)
     // =====================================================================
-    async function openCameraScanner(mode = 'kasir') {
-      cameraTargetMode = mode;
+    async function openBarcodeScanner(mode = 'kasir') {
+      cameraTargetMode = mode === 'produk' ? 'produk' : 'kasir';
       isHandlingScan = false;
       document.getElementById('camera-mode-label').textContent =
-        mode === 'produk'
-          ? 'Scan barcode untuk mengisi kolom Kode Barang'
+        cameraTargetMode === 'produk'
+          ? 'Scan barcode untuk mengisi kolom Kode Barcode Produk'
           : 'Arahkan kamera belakang ke barcode produk untuk masuk keranjang';
       document.getElementById('camera-status').textContent = 'Membuka kamera belakang...';
       document.getElementById('modal-camera').classList.remove('hidden');
@@ -776,19 +838,36 @@
       }
 
       try {
-        if (html5QrScanner) {
-          await stopCameraStream();
-        }
-        html5QrScanner = new Html5Qrcode('camera-reader');
+        await stopCameraStream();
+        const formats = typeof Html5QrcodeSupportedFormats !== 'undefined'
+          ? [
+              Html5QrcodeSupportedFormats.EAN_13,
+              Html5QrcodeSupportedFormats.EAN_8,
+              Html5QrcodeSupportedFormats.CODE_128,
+              Html5QrcodeSupportedFormats.CODE_39,
+              Html5QrcodeSupportedFormats.UPC_A,
+              Html5QrcodeSupportedFormats.QR_CODE
+            ]
+          : undefined;
+
+        html5QrScanner = new Html5Qrcode('camera-reader', {
+          formatsToSupport: formats,
+          experimentalFeatures: { useBarCodeDetectorIfSupported: true }
+        });
+
         await html5QrScanner.start(
           { facingMode: 'environment' },
-          { fps: 10, qrbox: { width: 250, height: 150 } },
+          {
+            fps: 15,
+            qrbox: { width: 280, height: 150 },
+            aspectRatio: 1.777
+          },
           onCameraScanSuccess,
-          () => {} // Abaikan error pembacaan frame kosong
+          () => {}
         );
-        document.getElementById('camera-status').textContent = 'Arahkan barcode ke dalam kotak...';
+        document.getElementById('camera-status').textContent = 'Arahkan barcode ke dalam kotak persegi panjang...';
       } catch (err) {
-        document.getElementById('camera-status').textContent = 'Izin kamera ditolak atau kamera tidak tersedia.';
+        document.getElementById('camera-status').textContent = 'Izin kamera ditolak atau kamera belakang tidak tersedia.';
       }
     }
 
@@ -799,13 +878,13 @@
       playBeep();
 
       if (cameraTargetMode === 'produk') {
-        document.getElementById('p-kode').value = code;
-        showToast('Barcode terisi: ' + code, 'success');
+        const inputKode = document.getElementById('input-kode-barcode');
+        if (inputKode) inputKode.value = code;
+        showToast('Kode barcode terisi: ' + code, 'success');
         await closeCameraScanner();
         return;
       }
 
-      // Mode Kasir: cari produk di cache lokal
       const found = produkCache.find(p => String(p.kode_barcode).toLowerCase() === code.toLowerCase());
       if (found) {
         addToCart(found.kode_barcode);
@@ -813,8 +892,6 @@
       } else {
         showToast('Barcode "' + code + '" tidak ditemukan di katalog.', 'warning');
       }
-
-      // Tutup kamera sejenak agar tidak ter-scan dobel & hemat baterai
       await closeCameraScanner();
     }
 
@@ -825,7 +902,7 @@
             await html5QrScanner.stop();
           }
           html5QrScanner.clear();
-        } catch (e) { /* ignore stop errors */ }
+        } catch (e) { /* ignore */ }
         html5QrScanner = null;
       }
     }
@@ -863,18 +940,12 @@
     }
 
     function getOfflineQueue() {
-      try {
-        return JSON.parse(localStorage.getItem(STORAGE_KEYS.QUEUE) || '[]');
-      } catch (e) {
-        return [];
-      }
+      try { return JSON.parse(localStorage.getItem(STORAGE_KEYS.QUEUE) || '[]'); } catch (e) { return []; }
     }
-
     function saveOfflineQueue(queue) {
       localStorage.setItem(STORAGE_KEYS.QUEUE, JSON.stringify(queue));
       updateQueueBadge();
     }
-
     function updateQueueBadge() {
       const q = getOfflineQueue();
       const badge = document.getElementById('queue-badge');
@@ -888,10 +959,7 @@
     }
 
     async function pingServer() {
-      if (!navigator.onLine) {
-        setNetworkStatus(false);
-        return false;
-      }
+      if (!navigator.onLine) { setNetworkStatus(false); return false; }
       try {
         const res = await fetch(API_URL, {
           method: 'POST',
@@ -915,23 +983,17 @@
         if (manualTrigger) showToast('Tidak ada nota menunggu sinkronisasi.', 'info');
         return;
       }
-
       isSyncingQueue = true;
       const btn = document.getElementById('btn-sync-now');
       if (manualTrigger && btn) btn.disabled = true;
 
       let successCount = 0;
       const remaining = [];
-
       for (let i = 0; i < queue.length; i++) {
-        const tx = queue[i];
         try {
-          const res = await callApi(tx, 15000);
-          if (isApiSuccess(res)) {
-            successCount++;
-          } else {
-            remaining.push(tx);
-          }
+          const res = await callApi(queue[i], 15000);
+          if (isApiSuccess(res)) successCount++;
+          else remaining.push(queue[i]);
         } catch (err) {
           remaining.push(...queue.slice(i));
           break;
@@ -942,11 +1004,8 @@
       isSyncingQueue = false;
       if (manualTrigger && btn) btn.disabled = false;
 
-      if (successCount > 0) {
-        showToast(`${successCount} transaksi offline berhasil disinkronkan!`, 'success');
-      } else if (manualTrigger && remaining.length > 0) {
-        showToast('Belum bisa terhubung ke server. Antrean tetap aman.', 'warning');
-      }
+      if (successCount > 0) showToast(`${successCount} transaksi offline berhasil disinkronkan!`, 'success');
+      else if (manualTrigger && remaining.length > 0) showToast('Belum bisa terhubung ke server.', 'warning');
     }
 
     window.addEventListener('online', () => {
@@ -958,21 +1017,17 @@
       setNetworkStatus(false);
       showToast('Anda offline. Transaksi akan disimpan di antrean lokal.', 'warning');
     });
-
     setInterval(async () => {
-      if (navigator.onLine) {
-        const queue = getOfflineQueue();
-        if (queue.length > 0) {
-          const alive = await pingServer();
-          if (alive) syncOfflineQueue(false);
-        }
-      } else {
+      if (navigator.onLine && getOfflineQueue().length > 0) {
+        const alive = await pingServer();
+        if (alive) syncOfflineQueue(false);
+      } else if (!navigator.onLine) {
         setNetworkStatus(false);
       }
     }, 30000);
 
     // =====================================================================
-    // INISIALISASI AWAL (OPTIMISTIC UI)
+    // INISIALISASI AWAL
     // =====================================================================
     window.addEventListener('DOMContentLoaded', () => {
       document.getElementById('login-store-name').textContent = STORE_NAME;
@@ -985,17 +1040,20 @@
       document.getElementById('lap-start').value = today;
       document.getElementById('lap-end').value = today;
 
+      try {
+        const savedSet = JSON.parse(localStorage.getItem(STORAGE_KEYS.PENGATURAN) || 'null');
+        if (savedSet) pengaturanPoin = savedSet;
+      } catch (e) { /* ignore */ }
+
       const savedToken = localStorage.getItem(STORAGE_KEYS.TOKEN);
       const savedUser = localStorage.getItem(STORAGE_KEYS.USER);
 
       if (savedToken && savedUser) {
         currentUser = JSON.parse(savedUser);
-        const cached = localStorage.getItem(STORAGE_KEYS.PRODUK);
-        if (cached) {
-          try { produkCache = JSON.parse(cached); } catch (e) { produkCache = []; }
-        }
+        try { produkCache = JSON.parse(localStorage.getItem(STORAGE_KEYS.PRODUK) || '[]'); } catch (e) { produkCache = []; }
         enterApp();
         refreshProdukCache(false);
+        loadPengaturanPoin();
         syncOfflineQueue(false);
       }
     });
@@ -1026,6 +1084,7 @@
         currentUser = res.user;
         enterApp();
         refreshProdukCache(false);
+        loadPengaturanPoin();
       } catch (err) {
         errBox.textContent = 'Gagal terhubung ke server API. Pastikan internet aktif.';
         errBox.classList.remove('hidden');
@@ -1085,19 +1144,14 @@
         }`;
       });
 
-      if (tab === 'kasir') {
-        setTimeout(() => document.getElementById('kasir-search').focus(), 50);
-      } else if (tab === 'produk') {
-        renderManageProdukTable();
-      } else if (tab === 'laporan') {
-        loadLaporan();
-      } else if (tab === 'users') {
-        loadUsers();
-      }
+      if (tab === 'kasir') setTimeout(() => document.getElementById('kasir-search').focus(), 50);
+      else if (tab === 'produk') renderManageProdukTable();
+      else if (tab === 'laporan') { loadLaporan(); loadPengaturanPoin(); }
+      else if (tab === 'users') loadUsers();
     }
 
     // =====================================================================
-    // CACHE PRODUK (BACKGROUND REFRESH TANPA KUNCI LAYAR)
+    // CACHE PRODUK & PENGATURAN POIN
     // =====================================================================
     async function refreshProdukCache(showNotif = true) {
       const token = localStorage.getItem(STORAGE_KEYS.TOKEN);
@@ -1112,19 +1166,56 @@
           localStorage.setItem(STORAGE_KEYS.PRODUK, JSON.stringify(produkCache));
           document.getElementById('produk-count-badge').textContent = produkCache.length;
           renderKasirProdukList();
-          if (!document.getElementById('tab-produk').classList.contains('hidden')) {
-            renderManageProdukTable();
-          }
+          if (!document.getElementById('tab-produk').classList.contains('hidden')) renderManageProdukTable();
           if (showNotif) showToast(`Cache diperbarui (${produkCache.length} produk).`, 'success');
         }
       } catch (err) {
-        if (showNotif && err.message !== 'SESSION_EXPIRED') {
-          showToast('Offline: menampilkan katalog dari cache lokal.', 'warning');
-        }
+        if (showNotif && err.message !== 'SESSION_EXPIRED') showToast('Offline: menampilkan katalog dari cache lokal.', 'warning');
       } finally {
         if (bgInd) bgInd.classList.add('hidden');
       }
     }
+
+    async function loadPengaturanPoin() {
+      const token = localStorage.getItem(STORAGE_KEYS.TOKEN);
+      if (!token) return;
+      try {
+        const res = await callApi({ action: 'getPengaturan', token });
+        if (isApiSuccess(res) && res.data) {
+          pengaturanPoin = res.data;
+          localStorage.setItem(STORAGE_KEYS.PENGATURAN, JSON.stringify(pengaturanPoin));
+        }
+      } catch (e) { /* gunakan cache */ }
+      const kelEl = document.getElementById('set-poin-kelipatan');
+      const ptsEl = document.getElementById('set-poin-didapat');
+      if (kelEl) kelEl.value = formatAngka(pengaturanPoin.poin_kelipatan_belanja);
+      if (ptsEl) ptsEl.value = Number(pengaturanPoin.poin_didapat || 0);
+      recalcTotals();
+    }
+
+    document.getElementById('form-pengaturan-poin').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const poin_kelipatan_belanja = parseRupiah(document.getElementById('set-poin-kelipatan').value);
+      const poin_didapat = Number(document.getElementById('set-poin-didapat').value || 0);
+      try {
+        const res = await callApi({
+          action: 'savePengaturan',
+          token: localStorage.getItem(STORAGE_KEYS.TOKEN),
+          poin_kelipatan_belanja,
+          poin_didapat
+        });
+        if (isApiSuccess(res)) {
+          pengaturanPoin = { poin_kelipatan_belanja, poin_didapat };
+          localStorage.setItem(STORAGE_KEYS.PENGATURAN, JSON.stringify(pengaturanPoin));
+          recalcTotals();
+          showToast('Pengaturan poin berhasil disimpan!', 'success');
+        } else {
+          showToast(res.error || 'Gagal menyimpan pengaturan.', 'error');
+        }
+      } catch (err) {
+        if (err.message !== 'SESSION_EXPIRED') showToast('Offline: gagal menyimpan pengaturan.', 'warning');
+      }
+    });
 
     // =====================================================================
     // KASIR: PENCARIAN INSTAN & BARCODE SCANNER USB/BT
@@ -1161,12 +1252,17 @@
       ).slice(0, 80);
     }
 
-    function getHargaTier(p, tipe, qty) {
-      if (tipe === 'TENGKULAK') return Number(p.harga_tengkulak || 0);
-      const minG = Number(p.min_qty_grosir || 0);
-      const hG = Number(p.harga_grosir_umum || 0);
+    function getHargaTier(item, tipe, qty) {
+      if (item.tipe_satuan === 'besar' && Number(item.isi_per_satuan_besar) > 0) {
+        return Number(item.harga_jual_besar || 0) > 0
+          ? Number(item.harga_jual_besar)
+          : Number(item.harga_umum || 0) * Number(item.isi_per_satuan_besar);
+      }
+      if (tipe === 'TENGKULAK') return Number(item.harga_tengkulak || 0);
+      const minG = Number(item.min_qty_grosir || 0);
+      const hG = Number(item.harga_grosir_umum || 0);
       if (minG > 0 && qty >= minG && hG > 0) return hG;
-      return Number(p.harga_umum || 0);
+      return Number(item.harga_umum || 0);
     }
 
     function renderKasirProdukList() {
@@ -1179,19 +1275,21 @@
       listEl.innerHTML = items.map(p => {
         const hargaTampil = tipePelanggan === 'TENGKULAK' ? p.harga_tengkulak : p.harga_umum;
         const hasGrosir = tipePelanggan === 'UMUM' && Number(p.min_qty_grosir) > 0 && Number(p.harga_grosir_umum) > 0;
+        const pakaiStok = !(p.pakai_stok === false || String(p.pakai_stok).toUpperCase() === 'FALSE');
+        const labelStok = pakaiStok ? `Stok: ${p.stok} ${p.satuan || ''}` : 'Tanpa Stok';
         return `
           <button type="button" onclick="addToCart('${p.kode_barcode}')"
             class="w-full text-left px-4 py-2.5 hover:bg-emerald-50 dark:hover:bg-emerald-950/30 flex items-center justify-between gap-3 transition">
             <div class="min-w-0">
               <div class="font-semibold text-sm truncate">${p.nama_produk}</div>
               <div class="text-[11px] text-zinc-500 dark:text-zinc-400 font-mono">
-                ${p.kode_barcode} • Stok: ${p.stok} ${p.satuan || ''}
+                ${p.kode_barcode} • <span class="${pakaiStok ? '' : 'text-emerald-600 font-semibold'}">${labelStok}</span>
               </div>
             </div>
             <div class="text-right shrink-0">
               <div class="font-bold text-sm text-emerald-600 dark:text-emerald-400">${formatRp(hargaTampil)}</div>
               <div class="text-[10px] text-zinc-500 dark:text-zinc-400">
-                ${hasGrosir ? `Grosir ≥${p.min_qty_grosir}: ${formatRp(p.harga_grosir_umum)}` : tipePelanggan}
+                ${hasGrosir ? `Grosir ≥${p.min_qty_grosir}: ${formatRp(p.harga_grosir_umum)}` : (p.satuan_besar ? `1 ${p.satuan_besar} = ${p.isi_per_satuan_besar} ${p.satuan}` : tipePelanggan)}
               </div>
             </div>
           </button>
@@ -1200,7 +1298,7 @@
     }
 
     // =====================================================================
-    // KERANJANG, 2 HARGA (ECER/GROSIR & TENGKULAK) & VALIDASI ANTI-RUGI
+    // KERANJANG, SATUAN GANDA, HARGA DINAMIS & VALIDASI ANTI-RUGI
     // =====================================================================
     function setTipePelanggan(tipe) {
       tipePelanggan = tipe;
@@ -1221,9 +1319,7 @@
       if (badge) badge.textContent = tipe;
 
       cart.forEach(item => {
-        if (!item.is_nego) {
-          item.harga_satuan = getHargaTier(item, tipe, item.qty);
-        }
+        if (!item.is_nego) item.harga_satuan = getHargaTier(item, tipe, item.qty);
       });
       renderKasirProdukList();
       renderCart();
@@ -1232,28 +1328,42 @@
     function addToCart(kode) {
       const p = produkCache.find(x => String(x.kode_barcode) === String(kode));
       if (!p) return;
-      const existing = cart.find(c => c.kode_barcode === p.kode_barcode);
+      const existing = cart.find(c => c.kode_barcode === p.kode_barcode && c.tipe_satuan === 'kecil');
       if (existing) {
         existing.qty += 1;
-        if (!existing.is_nego) {
-          existing.harga_satuan = getHargaTier(existing, tipePelanggan, existing.qty);
-        }
+        if (!existing.is_nego) existing.harga_satuan = getHargaTier(existing, tipePelanggan, existing.qty);
       } else {
-        const hargaDefault = getHargaTier(p, tipePelanggan, 1);
-        cart.push({
+        const newItem = {
           kode_barcode: p.kode_barcode,
           nama_produk: p.nama_produk,
           qty: 1,
+          tipe_satuan: 'kecil',
+          satuan: p.satuan || 'pcs',
+          satuan_besar: p.satuan_besar || '',
+          isi_per_satuan_besar: Number(p.isi_per_satuan_besar || 0),
           harga_umum: Number(p.harga_umum || 0),
           harga_grosir_umum: Number(p.harga_grosir_umum || 0),
           min_qty_grosir: Number(p.min_qty_grosir || 0),
           harga_tengkulak: Number(p.harga_tengkulak || 0),
+          harga_modal_besar: Number(p.harga_modal_besar || (Number(p.harga_modal || 0) * Number(p.isi_per_satuan_besar || 0))),
+          harga_jual_besar: Number(p.harga_jual_besar || 0),
           harga_min_nego: Number(p.harga_min_nego || 0),
-          harga_satuan: hargaDefault,
-          is_nego: false,
-          satuan: p.satuan || 'pcs'
-        });
+          pakai_stok: !(p.pakai_stok === false || String(p.pakai_stok).toUpperCase() === 'FALSE'),
+          harga_satuan: 0,
+          is_nego: false
+        };
+        newItem.harga_satuan = getHargaTier(newItem, tipePelanggan, 1);
+        cart.push(newItem);
       }
+      renderCart();
+    }
+
+    function changeCartSatuan(idx, newTipe) {
+      const item = cart[idx];
+      if (!item) return;
+      item.tipe_satuan = newTipe;
+      item.is_nego = false;
+      item.harga_satuan = getHargaTier(item, tipePelanggan, item.qty);
       renderCart();
     }
 
@@ -1261,12 +1371,16 @@
       const item = cart[idx];
       if (!item) return;
       item.qty += delta;
-      if (item.qty <= 0) {
-        cart.splice(idx, 1);
-      } else if (!item.is_nego) {
-        item.harga_satuan = getHargaTier(item, tipePelanggan, item.qty);
-      }
+      if (item.qty <= 0) cart.splice(idx, 1);
+      else if (!item.is_nego) item.harga_satuan = getHargaTier(item, tipePelanggan, item.qty);
       renderCart();
+    }
+
+    function getMinAllowedPrice(item) {
+      if (item.tipe_satuan === 'besar' && Number(item.isi_per_satuan_besar) > 0) {
+        return Number(item.harga_modal_besar || 0);
+      }
+      return Number(item.harga_min_nego || 0);
     }
 
     function updateCartHarga(idx, inputEl) {
@@ -1278,7 +1392,8 @@
       item.harga_satuan = num;
       item.is_nego = (item.harga_satuan !== hargaAsli);
 
-      const isBelowMin = item.harga_satuan < item.harga_min_nego;
+      const minAllowed = getMinAllowedPrice(item);
+      const isBelowMin = item.harga_satuan < minAllowed;
       inputEl.className = `w-28 px-2 py-1 rounded border text-right text-xs font-bold focus:outline-none ${
         isBelowMin
           ? 'border-red-500 bg-red-50 text-red-700 dark:bg-red-950/60 dark:text-red-300'
@@ -1288,7 +1403,6 @@
       const errEl = document.getElementById(`cart-err-${idx}`);
       if (subEl) subEl.textContent = formatRp(item.qty * item.harga_satuan);
       if (errEl) errEl.classList.toggle('hidden', !isBelowMin);
-
       recalcTotals();
     }
 
@@ -1296,7 +1410,6 @@
       cart.splice(idx, 1);
       renderCart();
     }
-
     function clearCart() {
       cart = [];
       document.getElementById('cart-bayar').value = '';
@@ -1313,16 +1426,26 @@
       }
 
       container.innerHTML = cart.map((item, idx) => {
-        const isBelowMin = item.harga_satuan < item.harga_min_nego;
-        const isGrosirActive = tipePelanggan === 'UMUM' && item.min_qty_grosir > 0 && item.qty >= item.min_qty_grosir && item.harga_grosir_umum > 0 && !item.is_nego;
+        const minAllowed = getMinAllowedPrice(item);
+        const isBelowMin = item.harga_satuan < minAllowed;
+        const hasBesar = Boolean(item.satuan_besar && item.isi_per_satuan_besar > 0);
+        const isGrosirActive = item.tipe_satuan === 'kecil' && tipePelanggan === 'UMUM' && item.min_qty_grosir > 0 && item.qty >= item.min_qty_grosir && item.harga_grosir_umum > 0 && !item.is_nego;
+
         return `
           <div class="py-2.5 space-y-1.5" id="cart-row-${idx}">
             <div class="flex items-start justify-between gap-2">
               <div class="min-w-0">
                 <div class="font-semibold text-sm truncate">${item.nama_produk}</div>
-                <div class="text-[11px] text-zinc-500">
-                  Min nego: ${formatRp(item.harga_min_nego)}
-                  ${isGrosirActive ? '<span class="ml-1 px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-400 font-bold text-[10px]">Grosir</span>' : ''}
+                <div class="flex items-center flex-wrap gap-1.5 text-[11px] text-zinc-500 mt-0.5">
+                  <span>Min: ${formatRp(minAllowed)}</span>
+                  ${hasBesar ? `
+                    <select onchange="changeCartSatuan(${idx}, this.value)"
+                      class="px-1.5 py-0.5 rounded border border-zinc-300 dark:border-zinc-700 bg-zinc-100 dark:bg-zinc-800 text-[10px] font-bold text-zinc-800 dark:text-zinc-200">
+                      <option value="kecil" ${item.tipe_satuan === 'kecil' ? 'selected' : ''}>${item.satuan}</option>
+                      <option value="besar" ${item.tipe_satuan === 'besar' ? 'selected' : ''}>${item.satuan_besar} (isi ${item.isi_per_satuan_besar})</option>
+                    </select>
+                  ` : `<span>(${item.satuan})</span>`}
+                  ${isGrosirActive ? '<span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-400 font-bold text-[10px]">Grosir</span>' : ''}
                 </div>
               </div>
               <button type="button" onclick="removeCartItem(${idx})" class="text-zinc-400 hover:text-red-600 text-xs px-1">✕</button>
@@ -1346,12 +1469,11 @@
               <div class="text-right font-bold text-xs w-20" id="cart-sub-${idx}">${formatRp(item.qty * item.harga_satuan)}</div>
             </div>
             <div id="cart-err-${idx}" class="${isBelowMin ? '' : 'hidden'} text-[11px] font-bold text-red-600 dark:text-red-400">
-              Harga di bawah batas minimum!
+              Harga di bawah batas minimum / modal!
             </div>
           </div>
         `;
       }).join('');
-
       recalcTotals();
     }
 
@@ -1361,35 +1483,33 @@
 
       cart.forEach(item => {
         total += item.qty * item.harga_satuan;
-        if (item.harga_satuan < item.harga_min_nego) hasInvalidNego = true;
+        if (item.harga_satuan < getMinAllowedPrice(item)) hasInvalidNego = true;
       });
 
       const bayar = parseRupiah(document.getElementById('cart-bayar').value);
       const kembalian = bayar - total;
+      const poin = hitungPoinBelanja(total);
 
       document.getElementById('cart-total').textContent = formatRp(total);
+      document.getElementById('cart-poin-estimasi').textContent = `${poin} poin`;
       document.getElementById('cart-kembalian').textContent = formatRp(kembalian >= 0 ? kembalian : 0);
       document.getElementById('nego-warning-box').classList.toggle('hidden', !hasInvalidNego);
-
-      const btnBayar = document.getElementById('btn-bayar');
-      btnBayar.disabled = (cart.length === 0 || hasInvalidNego);
+      document.getElementById('btn-bayar').disabled = (cart.length === 0 || hasInvalidNego);
     }
 
     function setBayarPas() {
       const total = cart.reduce((acc, i) => acc + i.qty * i.harga_satuan, 0);
-      const el = document.getElementById('cart-bayar');
-      el.value = formatAngka(total);
+      document.getElementById('cart-bayar').value = formatAngka(total);
       recalcTotals();
     }
     function addBayar(amount) {
       const el = document.getElementById('cart-bayar');
-      const next = parseRupiah(el.value) + amount;
-      el.value = formatAngka(next);
+      el.value = formatAngka(parseRupiah(el.value) + amount);
       recalcTotals();
     }
 
     // =====================================================================
-    // SIMPAN TRANSAKSI (OPTIMISTIC UI + OFFLINE QUEUE)
+    // SIMPAN TRANSAKSI (OPTIMISTIC UI + POIN + OFFLINE QUEUE)
     // =====================================================================
     function submitTransaksi() {
       const total = cart.reduce((acc, i) => acc + i.qty * i.harga_satuan, 0);
@@ -1403,6 +1523,7 @@
       const waktuIso = new Date().toISOString();
       const tanggalTampil = new Date().toLocaleString('id-ID');
       const kembalian = bayar - total;
+      const poinEstimasi = hitungPoinBelanja(total);
       const metodeBayar = document.getElementById('cart-metode').value;
       const itemsCopy = JSON.parse(JSON.stringify(cart));
 
@@ -1418,7 +1539,8 @@
         items: itemsCopy.map(i => ({
           kode_barcode: i.kode_barcode,
           qty: i.qty,
-          harga_satuan: i.harga_satuan
+          harga_satuan: i.harga_satuan,
+          tipe_satuan: i.tipe_satuan
         }))
       };
 
@@ -1431,12 +1553,22 @@
         items: itemsCopy,
         total: total,
         bayar: bayar,
-        kembalian: kembalian
+        kembalian: kembalian,
+        poin_didapat: poinEstimasi
       };
 
+      // Update stok lokal hanya jika pakai_stok === true
       itemsCopy.forEach(ci => {
         const p = produkCache.find(x => x.kode_barcode === ci.kode_barcode);
-        if (p) p.stok = Number(p.stok) - ci.qty;
+        if (p) {
+          const pakaiStok = !(p.pakai_stok === false || String(p.pakai_stok).toUpperCase() === 'FALSE');
+          if (pakaiStok) {
+            const qtyKurang = ci.tipe_satuan === 'besar' && Number(ci.isi_per_satuan_besar) > 0
+              ? ci.qty * Number(ci.isi_per_satuan_besar)
+              : ci.qty;
+            p.stok = Number(p.stok) - qtyKurang;
+          }
+        }
       });
       localStorage.setItem(STORAGE_KEYS.PRODUK, JSON.stringify(produkCache));
 
@@ -1444,6 +1576,7 @@
       document.getElementById('rec-total').textContent = formatRp(total);
       document.getElementById('rec-bayar').textContent = formatRp(bayar);
       document.getElementById('rec-kembalian').textContent = formatRp(kembalian);
+      document.getElementById('rec-poin').textContent = `${poinEstimasi} poin`;
       const syncStatusEl = document.getElementById('rec-sync-status');
       syncStatusEl.textContent = 'Mengirim ke server di latar belakang...';
       syncStatusEl.className = 'text-[11px] font-semibold mt-1 text-zinc-500';
@@ -1451,7 +1584,6 @@
 
       clearCart();
       renderKasirProdukList();
-
       sendTransactionInBackground(txPayload, syncStatusEl);
     }
 
@@ -1471,6 +1603,10 @@
       try {
         const res = await callApi(txPayload, 15000);
         if (isApiSuccess(res)) {
+          if (res.poin_didapat !== undefined && lastReceiptData) {
+            lastReceiptData.poin_didapat = res.poin_didapat;
+            document.getElementById('rec-poin').textContent = `${res.poin_didapat} poin`;
+          }
           if (statusEl) {
             statusEl.textContent = '✓ Tersinkronisasi ke Google Sheets';
             statusEl.className = 'text-[11px] font-semibold mt-1 text-emerald-600';
@@ -1502,20 +1638,23 @@
     }
 
     // =====================================================================
-    // CETAK STRUK 58MM (USB window.print & WEB BLUETOOTH ESC/POS)
+    // CETAK STRUK 58MM (USB & WEB BLUETOOTH ESC/POS)
     // =====================================================================
     function printReceiptUSB() {
       if (!lastReceiptData) return;
       const d = lastReceiptData;
-      const lines = d.items.map(i => `
-        <div style="display:flex;justify-content:space-between;margin-top:2px;">
-          <span>${i.nama_produk.substring(0, 22)}</span>
-        </div>
-        <div style="display:flex;justify-content:space-between;">
-          <span>${i.qty} x ${Number(i.harga_satuan).toLocaleString('id-ID')}</span>
-          <span>${Number(i.qty * i.harga_satuan).toLocaleString('id-ID')}</span>
-        </div>
-      `).join('');
+      const lines = d.items.map(i => {
+        const sat = i.tipe_satuan === 'besar' ? i.satuan_besar : i.satuan;
+        return `
+          <div style="display:flex;justify-content:space-between;margin-top:2px;">
+            <span>${i.nama_produk.substring(0, 22)}</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;">
+            <span>${i.qty} ${sat} x ${Number(i.harga_satuan).toLocaleString('id-ID')}</span>
+            <span>${Number(i.qty * i.harga_satuan).toLocaleString('id-ID')}</span>
+          </div>
+        `;
+      }).join('');
 
       document.getElementById('print-receipt').innerHTML = `
         <div style="text-align:center;font-weight:bold;font-size:12px;">${STORE_NAME}</div>
@@ -1536,6 +1675,9 @@
         </div>
         <div style="display:flex;justify-content:space-between;">
           <span>KEMBALI</span><span>${formatRp(d.kembalian)}</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;margin-top:2px;">
+          <span>POIN DIDAPAT</span><span>${d.poin_didapat || 0} poin</span>
         </div>
         <div style="border-top:1px dashed #000;margin:6px 0;"></div>
         <div style="text-align:center;">Terima Kasih atas Kunjungan Anda</div>
@@ -1566,8 +1708,7 @@
     function padRow(left, right, width = 32) {
       const l = String(left);
       const r = String(right);
-      const space = Math.max(1, width - l.length - r.length);
-      return l + ' '.repeat(space) + r + '\n';
+      return l + ' '.repeat(Math.max(1, width - l.length - r.length)) + r + '\n';
     }
 
     async function printReceiptBluetooth() {
@@ -1580,34 +1721,28 @@
         const enc = new TextEncoder();
         const d = lastReceiptData;
         let text = '';
-        text += STORE_NAME + '\n';
-        text += STORE_ADDRESS + '\n';
-        text += STORE_PHONE + '\n';
+        text += STORE_NAME + '\n' + STORE_ADDRESS + '\n' + STORE_PHONE + '\n';
         text += '--------------------------------\n';
-        text += `Nota : ${d.no_nota}\n`;
-        text += `Tgl  : ${d.tanggal}\n`;
-        text += `Kasir: ${d.kasir} (${d.tipe_pelanggan})\n`;
+        text += `Nota : ${d.no_nota}\nTgl  : ${d.tanggal}\nKasir: ${d.kasir} (${d.tipe_pelanggan})\n`;
         text += '--------------------------------\n';
         d.items.forEach(i => {
+          const sat = i.tipe_satuan === 'besar' ? i.satuan_besar : i.satuan;
           text += `${i.nama_produk.substring(0, 32)}\n`;
-          text += padRow(`${i.qty} x ${Number(i.harga_satuan).toLocaleString('id-ID')}`, Number(i.qty * i.harga_satuan).toLocaleString('id-ID'));
+          text += padRow(`${i.qty} ${sat} x ${Number(i.harga_satuan).toLocaleString('id-ID')}`, Number(i.qty * i.harga_satuan).toLocaleString('id-ID'));
         });
         text += '--------------------------------\n';
         text += padRow('TOTAL', formatRp(d.total));
         text += padRow('BAYAR', formatRp(d.bayar));
         text += padRow('KEMBALI', formatRp(d.kembalian));
-        text += '--------------------------------\n';
-        text += 'Terima Kasih!\n\n\n';
+        text += padRow('POIN DIDAPAT', `${d.poin_didapat || 0} poin`);
+        text += '--------------------------------\nTerima Kasih!\n\n\n';
 
-        const initCmd = new Uint8Array([0x1B, 0x40]);
-        const drawerCmd = new Uint8Array([0x1B, 0x70, 0x00, 0x19, 0xFA]);
+        await btCharacteristic.writeValue(new Uint8Array([0x1B, 0x40]));
         const bodyBytes = enc.encode(text);
-
-        await btCharacteristic.writeValue(initCmd);
         for (let i = 0; i < bodyBytes.length; i += 100) {
           await btCharacteristic.writeValue(bodyBytes.slice(i, i + 100));
         }
-        await btCharacteristic.writeValue(drawerCmd);
+        await btCharacteristic.writeValue(new Uint8Array([0x1B, 0x70, 0x00, 0x19, 0xFA]));
         showToast('Struk dikirim & laci dibuka!', 'success');
       } catch (err) {
         showToast('Gagal mencetak via Bluetooth.', 'error');
@@ -1615,7 +1750,7 @@
     }
 
     // =====================================================================
-    // PRODUK & STOK + EKSPOR CSV (Owner & Admin)
+    // PRODUK & STOK + SATUAN GANDA + VALIDASI ANTI-RUGI + EKSPOR CSV
     // =====================================================================
     document.getElementById('produk-manage-search').addEventListener('input', renderManageProdukTable);
 
@@ -1628,34 +1763,81 @@
         String(p.kategori || '').toLowerCase().includes(q)
       ).slice(0, 100);
 
-      document.getElementById('produk-manage-tbody').innerHTML = rows.map(p => `
-        <tr class="hover:bg-zinc-50 dark:hover:bg-zinc-800/40">
-          <td class="px-3 py-2 font-mono text-xs">${p.kode_barcode}</td>
-          <td class="px-3 py-2 font-medium">${p.nama_produk}</td>
-          <td class="px-3 py-2 text-right">${formatRp(p.harga_umum)}</td>
-          <td class="px-3 py-2 text-right text-xs">
-            ${Number(p.harga_grosir_umum) > 0 ? `${formatRp(p.harga_grosir_umum)} (≥${p.min_qty_grosir})` : '-'}
-          </td>
-          <td class="px-3 py-2 text-right">${formatRp(p.harga_tengkulak)}</td>
-          <td class="px-3 py-2 text-right text-zinc-500">${formatRp(p.harga_modal)}</td>
-          <td class="px-3 py-2 text-right">${formatRp(p.harga_min_nego)}</td>
-          <td class="px-3 py-2 text-right font-semibold">${p.stok} ${p.satuan || ''}</td>
-          <td class="px-3 py-2 text-center">
-            <button onclick="openProdukModal('${p.kode_barcode}')" class="px-2.5 py-1 rounded bg-zinc-200 dark:bg-zinc-800 hover:bg-emerald-600 hover:text-white text-xs font-semibold">Edit</button>
-          </td>
-        </tr>
-      `).join('');
+      document.getElementById('produk-manage-tbody').innerHTML = rows.map(p => {
+        const pakaiStok = !(p.pakai_stok === false || String(p.pakai_stok).toUpperCase() === 'FALSE');
+        const infoBesar = (p.satuan_besar && Number(p.isi_per_satuan_besar) > 0)
+          ? `${formatRp(p.harga_jual_besar)} / ${p.satuan_besar} (${p.isi_per_satuan_besar})`
+          : '-';
+        return `
+          <tr class="hover:bg-zinc-50 dark:hover:bg-zinc-800/40">
+            <td class="px-3 py-2 font-mono text-xs">${p.kode_barcode}</td>
+            <td class="px-3 py-2 font-medium">${p.nama_produk}</td>
+            <td class="px-3 py-2 text-right">${formatRp(p.harga_umum)}</td>
+            <td class="px-3 py-2 text-right text-xs">${infoBesar}</td>
+            <td class="px-3 py-2 text-right">${formatRp(p.harga_tengkulak)}</td>
+            <td class="px-3 py-2 text-right text-zinc-500">${formatRp(p.harga_modal)}</td>
+            <td class="px-3 py-2 text-right font-semibold">
+              ${pakaiStok ? `${p.stok} ${p.satuan || ''}` : '<span class="text-emerald-600 text-xs">Tanpa Stok</span>'}
+            </td>
+            <td class="px-3 py-2 text-center">
+              <button onclick="openProdukModal('${p.kode_barcode}')" class="px-2.5 py-1 rounded bg-zinc-200 dark:bg-zinc-800 hover:bg-emerald-600 hover:text-white text-xs font-semibold">Edit</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function recalcModalBesar() {
+      const modal = parseRupiah(document.getElementById('p-modal').value);
+      const isi = Number(document.getElementById('p-isi-besar').value || 0);
+      const modalBesar = isi > 0 ? (modal * isi) : 0;
+      document.getElementById('p-modal-besar').value = formatAngka(modalBesar);
+      validateProdukAntiRugi();
+    }
+
+    function validateProdukAntiRugi() {
+      const modal = parseRupiah(document.getElementById('p-modal').value);
+      const minNego = parseRupiah(document.getElementById('p-min-nego').value);
+      const modalBesar = parseRupiah(document.getElementById('p-modal-besar').value);
+      const jualBesar = parseRupiah(document.getElementById('p-jual-besar').value);
+      const errBox = document.getElementById('p-anti-rugi-err');
+      const btn = document.getElementById('btn-simpan-produk');
+
+      const errors = [];
+      if (minNego > 0 && minNego < modal) {
+        errors.push(`Harga min nego (${formatRp(minNego)}) tidak boleh lebih kecil dari harga modal (${formatRp(modal)}).`);
+      }
+      if (jualBesar > 0 && modalBesar > 0 && jualBesar < modalBesar) {
+        errors.push(`Harga jual besar (${formatRp(jualBesar)}) tidak boleh lebih kecil dari modal besar (${formatRp(modalBesar)}).`);
+      }
+
+      if (errors.length > 0) {
+        errBox.textContent = '⚠️ ' + errors.join(' ');
+        errBox.classList.remove('hidden');
+        btn.disabled = true;
+        btn.classList.add('opacity-50', 'cursor-not-allowed');
+        return false;
+      } else {
+        errBox.classList.add('hidden');
+        btn.disabled = false;
+        btn.classList.remove('opacity-50', 'cursor-not-allowed');
+        return true;
+      }
     }
 
     function openProdukModal(kode = null) {
       document.getElementById('form-produk').reset();
+      document.getElementById('p-anti-rugi-err').classList.add('hidden');
+      document.getElementById('btn-simpan-produk').disabled = false;
+
       if (kode) {
         const p = produkCache.find(x => x.kode_barcode === kode);
         if (!p) return;
-        document.getElementById('modal-produk-title').textContent = 'Edit Produk';
-        document.getElementById('p-kode').value = p.kode_barcode;
+        document.getElementById('modal-produk-title').textContent = 'Edit Barang';
+        document.getElementById('input-kode-barcode').value = p.kode_barcode;
         document.getElementById('p-nama').value = p.nama_produk;
         document.getElementById('p-kategori').value = p.kategori || '';
+        document.getElementById('p-pakai-stok').checked = !(p.pakai_stok === false || String(p.pakai_stok).toUpperCase() === 'FALSE');
         document.getElementById('p-umum').value = formatAngka(p.harga_umum);
         document.getElementById('p-grosir-umum').value = formatAngka(p.harga_grosir_umum || 0);
         document.getElementById('p-min-grosir').value = Number(p.min_qty_grosir || 0);
@@ -1664,11 +1846,20 @@
         document.getElementById('p-min-nego').value = formatAngka(p.harga_min_nego);
         document.getElementById('p-stok').value = p.stok;
         document.getElementById('p-satuan').value = p.satuan || 'pcs';
+        document.getElementById('p-satuan-besar').value = p.satuan_besar || '';
+        document.getElementById('p-isi-besar').value = Number(p.isi_per_satuan_besar || 0);
+        document.getElementById('p-jual-besar').value = formatAngka(p.harga_jual_besar || 0);
       } else {
-        document.getElementById('modal-produk-title').textContent = 'Tambah Produk Baru';
+        document.getElementById('modal-produk-title').textContent = 'Tambah Barang Baru';
+        document.getElementById('p-pakai-stok').checked = true;
         document.getElementById('p-grosir-umum').value = '0';
         document.getElementById('p-min-grosir').value = '0';
+        document.getElementById('p-stok').value = '0';
+        document.getElementById('p-satuan').value = 'pcs';
+        document.getElementById('p-isi-besar').value = '0';
+        document.getElementById('p-jual-besar').value = '0';
       }
+      recalcModalBesar();
       document.getElementById('modal-produk').classList.remove('hidden');
     }
 
@@ -1678,24 +1869,29 @@
 
     document.getElementById('form-produk').addEventListener('submit', async (e) => {
       e.preventDefault();
+      if (!validateProdukAntiRugi()) {
+        showToast('Periksa kembali harga yang di bawah modal!', 'error');
+        return;
+      }
+
       const produk = {
-        kode_barcode: document.getElementById('p-kode').value.trim(),
+        kode_barcode: document.getElementById('input-kode-barcode').value.trim(),
         nama_produk: document.getElementById('p-nama').value.trim(),
         kategori: document.getElementById('p-kategori').value.trim(),
+        pakai_stok: document.getElementById('p-pakai-stok').checked,
         harga_umum: parseRupiah(document.getElementById('p-umum').value),
         harga_grosir_umum: parseRupiah(document.getElementById('p-grosir-umum').value),
         min_qty_grosir: Number(document.getElementById('p-min-grosir').value || 0),
         harga_tengkulak: parseRupiah(document.getElementById('p-tengkulak').value),
         harga_modal: parseRupiah(document.getElementById('p-modal').value),
         harga_min_nego: parseRupiah(document.getElementById('p-min-nego').value),
-        stok: Number(document.getElementById('p-stok').value),
-        satuan: document.getElementById('p-satuan').value.trim()
+        stok: Number(document.getElementById('p-stok').value || 0),
+        satuan: document.getElementById('p-satuan').value.trim() || 'pcs',
+        satuan_besar: document.getElementById('p-satuan-besar').value.trim(),
+        isi_per_satuan_besar: Number(document.getElementById('p-isi-besar').value || 0),
+        harga_modal_besar: parseRupiah(document.getElementById('p-modal-besar').value),
+        harga_jual_besar: parseRupiah(document.getElementById('p-jual-besar').value)
       };
-
-      if (produk.harga_min_nego < produk.harga_modal) {
-        showToast('Harga min nego tidak boleh lebih kecil dari harga modal!', 'error');
-        return;
-      }
 
       try {
         const res = await callApi({
@@ -1763,7 +1959,7 @@
           document.getElementById('lap-jml-trx').textContent = r.jumlah_transaksi || 0;
           document.getElementById('lap-omzet-umum').textContent = formatRp(r.omzet_umum);
           document.getElementById('lap-omzet-tengkulak').textContent = formatRp(r.omzet_tengkulak);
-          document.getElementById('lap-item-nego').textContent = r.jumlah_item_nego || 0;
+          document.getElementById('lap-total-poin').textContent = `${r.total_poin_diberikan || 0} poin`;
         } else {
           showToast(res.error || 'Gagal memuat laporan.', 'error');
         }
