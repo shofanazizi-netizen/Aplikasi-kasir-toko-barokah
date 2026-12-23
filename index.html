@@ -64,10 +64,10 @@
   <!-- KONFIGURASI TOKO & BACKEND API                                        -->
   <!-- ===================================================================== -->
   <script>
-    const API_URL = 'https://script.google.com/macros/s/AKfycbzIsFEX2waK1mhPmNcJCOYFKVonFh8sx6YdYWz0c6cC7Z9_E_7bgLQa09tXA3BAg2e1ZA/exec';
-    const STORE_NAME = 'TOKO BAROKAH BRAMBANG';
-    const STORE_ADDRESS = 'Jl. Raya Desa Taman Sareh Brambang Sampang';
-    const STORE_PHONE = '0877-1740-9369';
+    const API_URL = 'GANTI_DENGAN_URL_APPS_SCRIPT_ANDA';
+    const STORE_NAME = 'TOKO BAROKAH';
+    const STORE_ADDRESS = 'Jl. Raya Desa No. 01, Sampang';
+    const STORE_PHONE = '0812-3456-7890';
   </script>
 
   <!-- Toast Notification -->
@@ -220,7 +220,7 @@
                 <div class="relative flex-1 flex gap-2">
                   <div class="relative flex-1">
                     <input type="text" id="kasir-search" autofocus
-                      placeholder="Scan barcode atau ketik nama produk lalu Enter..."
+                      placeholder="Scan barcode (pcs / dus) atau ketik nama lalu Enter..."
                       class="w-full pl-9 pr-4 py-2.5 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600" />
                     <span class="absolute left-3 top-2.5 text-zinc-400">⌕</span>
                   </div>
@@ -326,7 +326,7 @@
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <h2 class="text-lg font-bold">Manajemen Produk & Stok</h2>
-            <p class="text-xs text-zinc-500 dark:text-zinc-400">Kelola kategori, satuan ganda, batas stok minimum, status dijual/nonaktif, dan ekspor CSV.</p>
+            <p class="text-xs text-zinc-500 dark:text-zinc-400">Kelola kategori, dual barcode (pcs & dus), batas stok minimum, status dijual/nonaktif, dan ekspor CSV.</p>
           </div>
           <div class="flex flex-wrap gap-2">
             <button onclick="exportProdukCsv()" class="role-admin-owner hidden px-3.5 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-sm font-semibold">
@@ -363,9 +363,21 @@
           </div>
         </div>
 
+        <!-- Pencarian Produk + Tombol Scan Cari Kamera -->
         <div class="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          <input type="text" id="produk-manage-search" placeholder="Cari barcode, nama, atau kategori produk..."
-            class="w-full sm:max-w-md px-3.5 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+          <div class="flex gap-2 w-full sm:max-w-lg">
+            <input type="text" id="produk-manage-search" placeholder="Cari barcode (pcs/dus), nama, atau kategori lalu Enter..."
+              class="flex-1 px-3.5 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+            <button type="button" onclick="openBarcodeScanner('cari_produk')"
+              class="px-3.5 py-2 rounded-lg bg-zinc-900 dark:bg-emerald-600 hover:bg-emerald-600 dark:hover:bg-emerald-500 text-white text-xs sm:text-sm font-semibold flex items-center gap-1.5 shrink-0 transition"
+              title="Scan Barcode untuk Mencari Produk">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 7V5a2 2 0 012-2h2m10 0h2a2 2 0 012 2v2m0 10v2a2 2 0 01-2 2h-2M7 21H5a2 2 0 01-2-2v-2" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M7 12h10" />
+              </svg>
+              <span>Scan Cari</span>
+            </button>
+          </div>
           <span id="produk-bg-sync" class="hidden text-xs font-semibold text-emerald-600">• Menyimpan perubahan ke server...</span>
         </div>
 
@@ -373,7 +385,7 @@
           <table class="w-full text-sm text-left">
             <thead class="bg-zinc-50 dark:bg-zinc-800/60 text-xs uppercase text-zinc-500 dark:text-zinc-400 border-b border-zinc-200 dark:border-zinc-800">
               <tr>
-                <th class="px-3 py-2.5">Barcode</th>
+                <th class="px-3 py-2.5">Barcode (Pcs / Dus)</th>
                 <th class="px-3 py-2.5">Nama Produk</th>
                 <th class="px-3 py-2.5">Kategori</th>
                 <th class="px-3 py-2.5 text-right">H. Umum</th>
@@ -523,7 +535,7 @@
   </div>
 
   <!-- ===================================================================== -->
-  <!-- MODAL: PRODUK (TAMBAH/EDIT) - DROPDOWN KATEGORI, SATUAN, STOK MIN     -->
+  <!-- MODAL: PRODUK (TAMBAH/EDIT) - DUAL BARCODE, KATEGORI, SATUAN          -->
   <!-- ===================================================================== -->
   <div id="modal-produk" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4 no-print">
     <div class="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl w-full max-w-xl p-5 space-y-4 max-h-[95vh] overflow-y-auto">
@@ -533,12 +545,13 @@
       </div>
       <form id="form-produk" class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
         <div>
-          <label class="block text-xs font-semibold mb-1">Kode Barcode *</label>
+          <label class="block text-xs font-semibold mb-1">Kode Barcode Satuan Kecil (pcs) *</label>
           <div class="flex gap-1.5">
-            <input type="text" id="input-kode-barcode" required class="w-full px-3 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 font-mono" />
+            <input type="text" id="input-kode-barcode" required oninput="validateProdukDuplikasiBarcode()"
+              class="w-full px-3 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 font-mono" />
             <button type="button" onclick="openBarcodeScanner('produk')"
               class="px-3 py-2 rounded-lg bg-zinc-900 dark:bg-emerald-600 text-white text-xs font-semibold shrink-0"
-              title="Scan Barcode ke Form">
+              title="Scan Barcode Satuan Kecil">
               📷 Scan
             </button>
           </div>
@@ -628,7 +641,7 @@
           <button type="button" onclick="cancelNewSatuan()" class="px-2 py-1.5 rounded-lg text-xs text-zinc-500">Batal</button>
         </div>
 
-        <!-- Satuan Harga Ganda (Dus / Karton) -->
+        <!-- Satuan Harga Ganda (Dus / Karton) + Kode Barcode Besar -->
         <div class="sm:col-span-2 border-t border-zinc-200 dark:border-zinc-800 pt-2 mt-1">
           <div class="text-xs font-bold text-emerald-700 dark:text-emerald-400">Satuan Besar (Opsional — misal: Dus / Karton / Sak)</div>
         </div>
@@ -641,6 +654,19 @@
           <label class="block text-xs font-semibold mb-1">Isi per Satuan Besar</label>
           <input type="number" id="p-isi-besar" value="0" min="0" oninput="recalcModalBesar()"
             class="w-full px-3 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 text-right" />
+        </div>
+        <div class="sm:col-span-2">
+          <label class="block text-xs font-semibold mb-1">Kode Barcode Satuan Besar (dus/karton)</label>
+          <div class="flex gap-1.5">
+            <input type="text" id="input-kode-barcode-besar" oninput="validateProdukDuplikasiBarcode()"
+              placeholder="Opsional — scan atau ketik barcode dus/karton"
+              class="w-full px-3 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 font-mono" />
+            <button type="button" onclick="openBarcodeScanner('produk_besar')"
+              class="px-3 py-2 rounded-lg bg-zinc-900 dark:bg-emerald-600 text-white text-xs font-semibold shrink-0"
+              title="Scan Kode Dus/Satuan Besar">
+              📷 Scan
+            </button>
+          </div>
         </div>
         <div>
           <label class="block text-xs font-semibold mb-1">Modal Satuan Besar (Otomatis)</label>
@@ -765,7 +791,7 @@
 
     // Camera Scanner State (html5-qrcode)
     let html5QrScanner = null;
-    let cameraTargetMode = 'kasir';
+    let cameraTargetMode = 'kasir'; // 'kasir' | 'cari_produk' | 'produk' | 'produk_besar'
     let isHandlingScan = false;
 
     // Web Bluetooth State
@@ -995,15 +1021,20 @@
     }
 
     // =====================================================================
-    // SCANNER BARCODE KAMERA REUSABLE & CEPAT (fps: 25, qrbox: 300x130)
+    // SCANNER BARCODE KAMERA 4 MODE (kasir | cari_produk | produk | produk_besar)
     // =====================================================================
     async function openBarcodeScanner(mode = 'kasir') {
-      cameraTargetMode = mode === 'produk' ? 'produk' : 'kasir';
+      const allowed = ['kasir', 'cari_produk', 'produk', 'produk_besar'];
+      cameraTargetMode = allowed.includes(mode) ? mode : 'kasir';
       isHandlingScan = false;
-      document.getElementById('camera-mode-label').textContent =
-        cameraTargetMode === 'produk'
-          ? 'Scan barcode untuk mengisi kolom Kode Barcode Produk'
-          : 'Arahkan kamera belakang ke barcode produk untuk masuk keranjang';
+
+      const labels = {
+        kasir: 'Scan barcode (pcs / dus) untuk masuk keranjang belanja',
+        cari_produk: 'Scan barcode untuk mencari produk di tab Produk & Stok',
+        produk: 'Scan barcode untuk mengisi Kode Barcode Satuan Kecil (pcs)',
+        produk_besar: 'Scan barcode untuk mengisi Kode Barcode Satuan Besar (dus/karton)'
+      };
+      document.getElementById('camera-mode-label').textContent = labels[cameraTargetMode];
       document.getElementById('camera-status').textContent = 'Membuka kamera belakang...';
       document.getElementById('modal-camera').classList.remove('hidden');
 
@@ -1055,21 +1086,65 @@
       if (cameraTargetMode === 'produk') {
         const inputKode = document.getElementById('input-kode-barcode');
         if (inputKode) inputKode.value = code;
-        showToast('Kode barcode terisi: ' + code, 'success');
+        validateProdukDuplikasiBarcode();
+        showToast('Kode barcode kecil terisi: ' + code, 'success');
         await closeCameraScanner();
         return;
       }
 
-      const found = produkCache.find(p => String(p.kode_barcode).toLowerCase() === code.toLowerCase());
-      if (!found) {
-        showToast('Barcode "' + code + '" tidak ditemukan di katalog.', 'warning');
-      } else if (!isProdukAktifJual(found)) {
-        showToast(`Barang "${found.nama_produk}" sedang Tidak Dijual (Nonaktif).`, 'error');
-      } else {
-        addToCart(found.kode_barcode);
-        showToast('Ditambahkan: ' + found.nama_produk, 'success');
+      if (cameraTargetMode === 'produk_besar') {
+        const inputKodeBesar = document.getElementById('input-kode-barcode-besar');
+        if (inputKodeBesar) inputKodeBesar.value = code;
+        validateProdukDuplikasiBarcode();
+        showToast('Kode barcode besar terisi: ' + code, 'success');
+        await closeCameraScanner();
+        return;
       }
+
+      if (cameraTargetMode === 'cari_produk') {
+        const searchProdukEl = document.getElementById('produk-manage-search');
+        if (searchProdukEl) {
+          searchProdukEl.value = code;
+          renderManageProdukTable();
+        }
+        showToast('Mencari barcode: ' + code, 'info');
+        await closeCameraScanner();
+        return;
+      }
+
+      // Mode 'kasir': cocokkan kode_barcode (pcs) ATAU kode_barcode_besar (dus)
+      handleKasirBarcodeMatch(code);
       await closeCameraScanner();
+    }
+
+    function handleKasirBarcodeMatch(code) {
+      const q = String(code || '').trim().toLowerCase();
+      if (!q) return false;
+
+      const byKecil = produkCache.find(p => String(p.kode_barcode || '').trim().toLowerCase() === q);
+      if (byKecil) {
+        if (!isProdukAktifJual(byKecil)) {
+          showToast(`Barang "${byKecil.nama_produk}" sedang Tidak Dijual (Nonaktif).`, 'error');
+        } else {
+          addToCart(byKecil.kode_barcode, 'kecil');
+          showToast(`Ditambahkan (${byKecil.satuan || 'pcs'}): ${byKecil.nama_produk}`, 'success');
+        }
+        return true;
+      }
+
+      const byBesar = produkCache.find(p => String(p.kode_barcode_besar || '').trim().toLowerCase() === q && q !== '');
+      if (byBesar) {
+        if (!isProdukAktifJual(byBesar)) {
+          showToast(`Barang "${byBesar.nama_produk}" sedang Tidak Dijual (Nonaktif).`, 'error');
+        } else {
+          addToCart(byBesar.kode_barcode, 'besar');
+          showToast(`Ditambahkan (${byBesar.satuan_besar || 'dus'}): ${byBesar.nama_produk}`, 'success');
+        }
+        return true;
+      }
+
+      showToast('Barcode "' + code + '" tidak ditemukan di katalog.', 'warning');
+      return false;
     }
 
     async function stopCameraStream() {
@@ -1086,10 +1161,11 @@
       await stopCameraStream();
       document.getElementById('modal-camera').classList.add('hidden');
       if (cameraTargetMode === 'kasir') document.getElementById('kasir-search').focus();
+      if (cameraTargetMode === 'cari_produk') document.getElementById('produk-manage-search').focus();
     }
 
     // =====================================================================
-    // STATUS ONLINE / OFFLINE & ANTREAN SINKRONISASI (TRANSAKSI + PRODUK)
+    // STATUS ONLINE / OFFLINE & ANTREAN SINKRONISASI
     // =====================================================================
     function setNetworkStatus(online) {
       isOnline = Boolean(online);
@@ -1389,7 +1465,7 @@
     });
 
     // =====================================================================
-    // KASIR: PENCARIAN INSTAN & BARCODE SCANNER (HANYA BARANG aktif_jual)
+    // KASIR: PENCARIAN INSTAN & DUAL BARCODE SCANNER USB/BLUETOOTH
     // =====================================================================
     const searchInput = document.getElementById('kasir-search');
     searchInput.addEventListener('input', () => renderKasirProdukList());
@@ -1398,19 +1474,14 @@
         e.preventDefault();
         const q = searchInput.value.trim();
         if (!q) return;
-        const exact = produkCache.find(p => String(p.kode_barcode).toLowerCase() === q.toLowerCase());
-        if (exact) {
-          if (!isProdukAktifJual(exact)) {
-            showToast(`Barang "${exact.nama_produk}" sedang Tidak Dijual.`, 'error');
-          } else {
-            addToCart(exact.kode_barcode);
-          }
+        const matched = handleKasirBarcodeMatch(q);
+        if (matched) {
           searchInput.value = '';
           renderKasirProdukList();
         } else {
           const matches = filterProdukKasir(q);
           if (matches.length === 1) {
-            addToCart(matches[0].kode_barcode);
+            addToCart(matches[0].kode_barcode, 'kecil');
             searchInput.value = '';
             renderKasirProdukList();
           }
@@ -1423,8 +1494,9 @@
       const activeList = produkCache.filter(isProdukAktifJual);
       if (!q) return activeList.slice(0, 60);
       return activeList.filter(p =>
-        String(p.kode_barcode).toLowerCase().includes(q) ||
-        String(p.nama_produk).toLowerCase().includes(q)
+        String(p.kode_barcode || '').toLowerCase().includes(q) ||
+        String(p.kode_barcode_besar || '').toLowerCase().includes(q) ||
+        String(p.nama_produk || '').toLowerCase().includes(q)
       ).slice(0, 80);
     }
 
@@ -1459,13 +1531,16 @@
         const labelStok = pakaiStok
           ? `<span class="${low ? 'text-red-600 font-bold' : ''}">Stok: ${p.stok} ${p.satuan || ''}${low ? ' (Menipis)' : ''}</span>`
           : `<span class="text-emerald-600 font-semibold">Tanpa Stok</span>`;
+        const barcodeInfo = p.kode_barcode_besar
+          ? `${p.kode_barcode} / Dus: ${p.kode_barcode_besar}`
+          : p.kode_barcode;
         return `
-          <button type="button" onclick="addToCart('${p.kode_barcode}')"
+          <button type="button" onclick="addToCart('${p.kode_barcode}', 'kecil')"
             class="w-full text-left px-4 py-2.5 hover:bg-emerald-50 dark:hover:bg-emerald-950/30 flex items-center justify-between gap-3 transition">
             <div class="min-w-0">
               <div class="font-semibold text-sm truncate">${p.nama_produk}</div>
-              <div class="text-[11px] text-zinc-500 dark:text-zinc-400 font-mono">
-                ${p.kode_barcode} • ${labelStok}
+              <div class="text-[11px] text-zinc-500 dark:text-zinc-400 font-mono truncate">
+                ${barcodeInfo} • ${labelStok}
               </div>
             </div>
             <div class="text-right shrink-0">
@@ -1507,14 +1582,15 @@
       renderCart();
     }
 
-    function addToCart(kode) {
+    function addToCart(kode, tipeSatuan = 'kecil') {
       const p = produkCache.find(x => String(x.kode_barcode) === String(kode));
       if (!p) return;
       if (!isProdukAktifJual(p)) {
         showToast(`Barang "${p.nama_produk}" tidak aktif dijual.`, 'error');
         return;
       }
-      const existing = cart.find(c => c.kode_barcode === p.kode_barcode && c.tipe_satuan === 'kecil');
+      const modeSatuan = (tipeSatuan === 'besar' && Number(p.isi_per_satuan_besar) > 0) ? 'besar' : 'kecil';
+      const existing = cart.find(c => c.kode_barcode === p.kode_barcode && c.tipe_satuan === modeSatuan);
       if (existing) {
         existing.qty += 1;
         if (!existing.is_nego) existing.harga_satuan = getHargaTier(existing, tipePelanggan, existing.qty);
@@ -1523,7 +1599,7 @@
           kode_barcode: p.kode_barcode,
           nama_produk: p.nama_produk,
           qty: 1,
-          tipe_satuan: 'kecil',
+          tipe_satuan: modeSatuan,
           satuan: p.satuan || 'pcs',
           satuan_besar: p.satuan_besar || '',
           isi_per_satuan_besar: Number(p.isi_per_satuan_besar || 0),
@@ -1726,7 +1802,8 @@
           kode_barcode: i.kode_barcode,
           qty: i.qty,
           harga_satuan: i.harga_satuan,
-          tipe_satuan: i.tipe_satuan
+          tipe_satuan: i.tipe_satuan,
+          is_satuan_besar: i.tipe_satuan === 'besar'
         }))
       };
 
@@ -1931,9 +2008,16 @@
     }
 
     // =====================================================================
-    // PRODUK & STOK + FILTER HAMPIR HABIS + TOGGLE AKTIF JUAL + OPTIMISTIC UI
+    // PRODUK & STOK + PENCARIAN BARCODE USB/BLT + FILTER HAMPIR HABIS
     // =====================================================================
-    document.getElementById('produk-manage-search').addEventListener('input', renderManageProdukTable);
+    const produkSearchInput = document.getElementById('produk-manage-search');
+    produkSearchInput.addEventListener('input', renderManageProdukTable);
+    produkSearchInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        renderManageProdukTable();
+      }
+    });
 
     function setProdukFilter(mode) {
       produkFilterMode = mode;
@@ -1953,12 +2037,13 @@
       const lowCount = produkCache.filter(isProdukHampirHabis).length;
       document.getElementById('low-stock-count').textContent = lowCount;
 
-      const q = document.getElementById('produk-manage-search').value.trim().toLowerCase();
+      const q = produkSearchInput.value.trim().toLowerCase();
       const rows = produkCache.filter(p => {
         if (produkFilterMode === 'low' && !isProdukHampirHabis(p)) return false;
         if (!q) return true;
-        return String(p.kode_barcode).toLowerCase().includes(q) ||
-          String(p.nama_produk).toLowerCase().includes(q) ||
+        return String(p.kode_barcode || '').toLowerCase().includes(q) ||
+          String(p.kode_barcode_besar || '').toLowerCase().includes(q) ||
+          String(p.nama_produk || '').toLowerCase().includes(q) ||
           String(p.kategori || '').toLowerCase().includes(q);
       }).slice(0, 120);
 
@@ -1969,9 +2054,12 @@
         const infoBesar = (p.satuan_besar && Number(p.isi_per_satuan_besar) > 0)
           ? `${formatRp(p.harga_jual_besar)} / ${p.satuan_besar} (${p.isi_per_satuan_besar})`
           : '-';
+        const dualBarcode = p.kode_barcode_besar
+          ? `<div>Pcs: ${p.kode_barcode}</div><div class="text-emerald-600 dark:text-emerald-400">Dus: ${p.kode_barcode_besar}</div>`
+          : `<div>${p.kode_barcode}</div>`;
         return `
           <tr class="${aktif ? '' : 'opacity-60 bg-zinc-50 dark:bg-zinc-900/60'} hover:bg-zinc-50 dark:hover:bg-zinc-800/40">
-            <td class="px-3 py-2 font-mono text-xs">${p.kode_barcode}</td>
+            <td class="px-3 py-2 font-mono text-xs whitespace-nowrap">${dualBarcode}</td>
             <td class="px-3 py-2 font-medium">${p.nama_produk}</td>
             <td class="px-3 py-2 text-xs text-zinc-500">${p.kategori || '-'}</td>
             <td class="px-3 py-2 text-right">${formatRp(p.harga_umum)}</td>
@@ -2030,7 +2118,13 @@
       validateProdukAntiRugi();
     }
 
+    function validateProdukDuplikasiBarcode() {
+      return validateProdukAntiRugi();
+    }
+
     function validateProdukAntiRugi() {
+      const kode = document.getElementById('input-kode-barcode').value.trim();
+      const kodeBesar = document.getElementById('input-kode-barcode-besar').value.trim();
       const modal = parseRupiah(document.getElementById('p-modal').value);
       const minNego = parseRupiah(document.getElementById('p-min-nego').value);
       const modalBesar = parseRupiah(document.getElementById('p-modal-besar').value);
@@ -2044,6 +2138,23 @@
       }
       if (jualBesar > 0 && modalBesar > 0 && jualBesar < modalBesar) {
         errors.push(`Harga jual besar (${formatRp(jualBesar)}) tidak boleh lebih kecil dari modal besar (${formatRp(modalBesar)}).`);
+      }
+
+      if (kode && kodeBesar) {
+        if (kode.toLowerCase() === kodeBesar.toLowerCase()) {
+          errors.push(`Kode barcode satuan besar tidak boleh sama dengan kode barcode satuan kecil produk ini.`);
+        } else {
+          const bentrok = produkCache.find(x =>
+            String(x.kode_barcode || '').trim().toLowerCase() !== kode.toLowerCase() &&
+            (
+              String(x.kode_barcode || '').trim().toLowerCase() === kodeBesar.toLowerCase() ||
+              String(x.kode_barcode_besar || '').trim().toLowerCase() === kodeBesar.toLowerCase()
+            )
+          );
+          if (bentrok) {
+            errors.push(`Kode barcode satuan besar "${kodeBesar}" sudah dipakai oleh produk lain ("${bentrok.nama_produk}").`);
+          }
+        }
       }
 
       if (errors.length > 0) {
@@ -2070,6 +2181,7 @@
         if (!p) return;
         document.getElementById('modal-produk-title').textContent = 'Edit Barang';
         document.getElementById('input-kode-barcode').value = p.kode_barcode;
+        document.getElementById('input-kode-barcode-besar').value = p.kode_barcode_besar || '';
         document.getElementById('p-nama').value = p.nama_produk;
         populateKategoriDropdown(p.kategori || '');
         populateSatuanDropdowns(p.satuan || 'pcs', p.satuan_besar || '');
@@ -2089,6 +2201,7 @@
         document.getElementById('modal-produk-title').textContent = 'Tambah Barang Baru';
         populateKategoriDropdown('');
         populateSatuanDropdowns('pcs', '');
+        document.getElementById('input-kode-barcode-besar').value = '';
         document.getElementById('p-pakai-stok').checked = true;
         document.getElementById('p-aktif-jual').checked = true;
         document.getElementById('p-grosir-umum').value = '0';
@@ -2110,7 +2223,7 @@
     document.getElementById('form-produk').addEventListener('submit', (e) => {
       e.preventDefault();
       if (!validateProdukAntiRugi()) {
-        showToast('Periksa kembali harga yang di bawah modal!', 'error');
+        showToast('Periksa kembali harga atau duplikasi kode barcode!', 'error');
         return;
       }
 
@@ -2120,6 +2233,7 @@
 
       const produk = {
         kode_barcode: document.getElementById('input-kode-barcode').value.trim(),
+        kode_barcode_besar: document.getElementById('input-kode-barcode-besar').value.trim(),
         nama_produk: document.getElementById('p-nama').value.trim(),
         kategori: rawKat === '__ADD_NEW__' ? '' : rawKat,
         pakai_stok: document.getElementById('p-pakai-stok').checked,
@@ -2151,7 +2265,6 @@
       closeProdukModal();
       showToast('Barang disimpan', 'success');
 
-      // Kirim ke server di latar belakang (bila offline masuk antrean)
       sendPayloadInBackground({
         action: 'upsertProduk',
         token: localStorage.getItem(STORAGE_KEYS.TOKEN),
